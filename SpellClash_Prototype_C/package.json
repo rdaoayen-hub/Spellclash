@@ -1,0 +1,14 @@
+{
+  "name": "spellclash-prototype",
+  "version": "1.2.0",
+  "private": true,
+  "description": "SpellClash Monday testing edition: multiplayer spell duels and solo practice",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,812 @@
+[
+  {
+    "name": "spark",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "flame",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "magic",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "shield",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "wizard",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "spell",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "fire",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "ice",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "wind",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "water",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "earth",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "light",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "dark",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "rune",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "wand",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "scroll",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "potion",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "charm",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "orb",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "bolt",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "glow",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "frost",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "mist",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "stone",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "sword",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "quest",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "power",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "guard",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "heal",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "ember",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "shine",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "blast",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "pixie",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "fairy",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "ghost",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "brave",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "focus",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "swift",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "flash",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "storm",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "cloud",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "dream",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "crown",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "heart",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "valor",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "glyph",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "bloom",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "sparkles",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "arrow",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "blaze",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "dagger",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "silver",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "golden",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "spirit",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "energy",
+    "tier": 1,
+    "damage": 3
+  },
+  {
+    "name": "crystal",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "thunder",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "phoenix",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "mystic",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "enchant",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "alchemy",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "arcane",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "sorcery",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "magical",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "casting",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "wizardry",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "eclipse",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "tempest",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "lantern",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "guardian",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "radiant",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "cyclone",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "inferno",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "blazing",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "glacier",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "twilight",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "shimmer",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "illusion",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "vanish",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "summon",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "counterstrike",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "stamina",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "cascade",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "fortress",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "blessing",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "thunderbolt",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "starlight",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "moonlight",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "wildfire",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "spellbound",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "nightfall",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "starfall",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "moonstone",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "sapphire",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "emerald",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "draconic",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "artifact",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "relics",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "vortex",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "nebula",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "mystique",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "thunderclap",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "frostbite",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "warlock",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "enchantress",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "vortexes",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "astral",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "luminous",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "mysticism",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "sentinel",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "talisman",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "manaweave",
+    "tier": 2,
+    "damage": 5
+  },
+  {
+    "name": "incantation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "conjuration",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "transmutation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "luminescent",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "enchantment",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "constellation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "teleportation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "resurrection",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "illumination",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "elementalism",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "crystallize",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "manifestation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "equilibrium",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "electrifying",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "supernatural",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "atmospheric",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "transformation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "metamorphosis",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "celestiality",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "thunderstorm",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "infernality",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "invulnerability",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "gravitational",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "spellbinding",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "pyromancer",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "cryomancer",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "necromancer",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "battlemage",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "summoning",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "crystallization",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "purification",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "reanimation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "synchronization",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "counterspell",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "luminescence",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "annihilation",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "enchantments",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "enchantingly",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "starbreaker",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "impossibility",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "multiverse",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "chronomancer",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "telekinetic",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "transfiguration",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "invincible",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "cosmicstorm",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "thunderstruck",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "dimensional",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "regeneration",
+    "tier": 3,
+    "damage": 7
+  },
+  {
+    "name": "spellcaster",
+    "tier": 3,
+    "damage": 7
+  }
+]
