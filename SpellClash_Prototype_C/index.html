@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpellClash — Two-Player Prototype</title>
+<link rel="stylesheet" href="styles.css?v=classmate-update-1">
+</head>
+<body>
+<main class="frame" aria-live="polite">
+  <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="frame-title">spellclash.app / playable prototype</span><button id="audioToggle" class="audio-toggle" title="Toggle spell sounds" aria-label="Toggle spell sounds">🔊 Sound on</button><span id="connection" class="connection">connecting…</span></div>
+  <section id="menu" class="screen active">
+    <div class="menu">
+      <h1 class="logo">SpellClash</h1><p class="tagline">type fast. cast faster.</p>
+      <p class="intro">Turn words into spells. Be the first to drain your opponent's HP!</p><div class="hero-runeline">✦ &nbsp; ARCANE TYPING DUELS &nbsp; ✦</div>
+      <label class="name-label" for="playerName">Your name</label>
+      <input id="playerName" class="name-input" maxlength="18" autocomplete="nickname" placeholder="Enter a player name" value="Player">
+      <div class="menu-actions">
+        <button class="btn primary" id="quickButton">Quick Match<small>find a waiting player</small></button>
+        <button class="btn" id="createButton">Create Private Room<small>share a code with a friend</small></button>
+        <button class="btn" id="practiceButton">Practice<small>solo typing · 60-second challenge</small></button>
+      </div>
+      <button id="howToButton" class="textbtn howto-button">✦ How to play SpellClash</button><div class="join-area"><label for="roomCode">Join with room code</label><div class="inline"><input id="roomCode" class="code-input" maxlength="8" placeholder="e.g. A1B2C3" autocomplete="off"><button class="btn smallbtn" id="joinButton">Join</button></div></div>
+      <p class="subtext">Two browsers are required. Works on the same Wi-Fi or through an online server.</p>
+    </div>
+  </section>
+  <section id="practice" class="screen">
+    <div class="practice-head"><h2 class="section-heading">Solo Practice</h2><p class="subtext practice-subtitle">Build your typing speed and accuracy — no opponent needed.</p></div>
+    <div class="practice-toolbar">
+      <label for="practiceDifficulty">Word difficulty <select id="practiceDifficulty" class="name-input practice-select"><option value="mixed">Mixed</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label>
+      <div class="practice-metrics"><span>Time <strong id="practiceTime">60s</strong></span><span>Score <strong id="practiceScore">0</strong></span><span>Combo <strong id="practiceCombo">×0</strong></span></div>
+    </div>
+    <div id="practicePlayArea" class="practice-play">
+      <div id="practiceTier" class="tier-tag">tier 1 · novice</div>
+      <div id="practiceWord" class="target-word" aria-live="polite">Press Start</div>
+      <input id="practiceInput" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the shown word, then Enter" aria-label="Practice typing word" disabled>
+      <p id="practiceFeedback" class="feedback">Choose a difficulty and press Start.</p>
+      <div class="practice-actions"><button class="btn primary" id="practiceStart">Start Practice</button><button class="btn" id="practiceExit">Back to Menu</button></div>
+    </div>
+    <div id="practiceSummary" class="practice-summary" hidden>
+      <div class="result-tag">PRACTICE COMPLETE</div><h2 class="result-title">Nice work!</h2>
+      <div class="stat-grid"><div class="stat"><b id="practiceAccuracy">0%</b><span>accuracy</span></div><div class="stat"><b id="practiceWpm">0</b><span>words per min</span></div><div class="stat"><b id="practiceLongest">×0</b><span>longest combo</span></div></div>
+      <p class="hint" id="practiceTotal">0 correct words · 0 mistakes</p><p id="practiceAchievement" class="achievement"></p><p id="practiceBest" class="hint"></p>
+      <div class="menu-actions"><button class="btn primary" id="practiceAgain">Practice Again</button><button class="btn" id="ratePracticeButton">⭐ Rate your session</button><button class="btn" id="practiceSummaryExit">Back to Menu</button></div>
+    </div>
+  </section>
+  <section id="room" class="screen">
+    <h2 class="section-heading">Waiting for opponent</h2>
+    <div class="room-grid">
+      <div class="panel" id="roomCodePanel"><h3>Private room</h3><div id="activeCode" class="code">------</div><p class="hint">Share this code with your friend</p><button class="textbtn" id="copyButton">Copy code</button></div>
+      <div class="panel"><h3>Ready for a duel</h3><div class="vs-wait"><div class="avatars"><div class="avatar">YOU</div><span>VS</span><div class="avatar empty">?</div></div><div class="waiting-text"><span class="spinner"></span> Waiting for another player…</div></div></div>
+    </div>
+    <button class="btn secondary centerbtn" id="cancelButton">Cancel and go back</button>
+  </section>
+  <section id="countdown" class="screen"><div class="countdown-stage"><span class="tier-tag">ARCANE DUEL</span><h2>Prepare your spells</h2><p id="versusNames" class="versus-names">YOU  ⚔  OPPONENT</p><div id="countdownNumber" class="countdown-number">3</div><p class="subtext">Both players start at the same time. Get your fingers ready!</p></div></section>
+  <section id="battle" class="screen">
+    <div class="battle-heading"><span class="battle-kicker">LIVE DUEL</span><p>Type words to drain your opponent's health.</p></div>
+    <div class="battle-top" aria-label="Player health: you on the left, opponent on the right">
+      <div class="hp-card player-card" id="playerHealth">
+        <span class="hp-owner" id="youLabel">YOU</span>
+        <h2 class="hp-name" id="youName">Your name</h2>
+        <div class="hp-bar" id="myHpMeter" role="progressbar" aria-labelledby="youLabel youName" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 out of 100 health points">
+          <div class="hp-fill" id="myHp"></div>
+        </div>
+        <strong class="hp-num" id="myHpText">100 / 100 HP</strong>
+        <p class="hp-status" id="myHpStatus">Your health</p>
+      </div>
+      <div class="hp-card opponent-card" id="opponentHealth">
+        <span class="hp-owner" id="enemyLabel">OPPONENT</span>
+        <h2 class="hp-name" id="enemyName">Opponent's name</h2>
+        <div class="hp-bar" id="enemyHpMeter" role="progressbar" aria-labelledby="enemyLabel enemyName" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 out of 100 health points">
+          <div class="hp-fill" id="enemyHp"></div>
+        </div>
+        <strong class="hp-num" id="enemyHpText">100 / 100 HP</strong>
+        <p class="hp-status" id="enemyHpStatus">Opponent's health</p>
+      </div>
+    </div>
+    <div class="word-stage" id="wordStage"><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="impactNumber" class="impact-number" aria-hidden="true"></div><div id="streakBanner" class="streak-banner" aria-hidden="true"></div><div class="word-meta"><div class="combo-note" id="comboNote">combo ×0</div><span class="tier-tag" id="tierTag">tier 1 · novice</span></div><div class="target-word" id="targetWord">magic</div><div class="typed-line"><input id="wordInput" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word here" aria-label="Type the shown word"></div><div class="cast-details"><div class="dmg-float" id="damagePreview">3 damage + combo bonus</div><div id="battleFeedback" class="feedback">Type the entire word and press Enter</div></div></div>
+    <div class="battle-footer"><div><span id="correctCount">0</span> correct &nbsp; • &nbsp; <span id="wrongCount">0</span> mistakes</div><button class="textbtn" id="leaveBattle">Leave match</button></div>
+  </section>
+  <section id="results" class="screen"><div class="results"><div class="result-tag">MATCH COMPLETE</div><h2 class="result-title" id="resultTitle">Victory</h2><p id="resultNote" class="subtext"></p><p id="resultAchievement" class="achievement"></p><div class="stat-grid"><div class="stat"><b id="accuracy">100%</b><span>accuracy</span></div><div class="stat"><b id="wpm">0</b><span>words per min</span></div><div class="stat"><b id="longest">×0</b><span>longest combo</span></div></div><div class="menu-actions"><button class="btn primary" id="rematchButton">Rematch<small>both players must choose this</small></button><button class="btn" id="menuButton">Back to menu</button></div><p id="rematchNote" class="hint"></p><button class="textbtn" id="rateMatchButton">⭐ Rate your experience</button></div></section>
+  <div id="toast" class="toast" role="status"></div>
+  <dialog id="guideDialog" class="modal"><h2>✦ Your first duel</h2><p><strong>1.</strong> Type the glowing word exactly as shown.</p><p><strong>2.</strong> Press <kbd>Enter</kbd> to cast your spell and damage the opponent.</p><p><strong>3.</strong> Correct words build a combo. A miss resets it.</p><p><strong>4.</strong> Different word tiers deal different damage. Reduce your rival's HP to zero to win.</p><p><strong>5.</strong> Try Practice first, or invite a friend with a Private Room code.</p><button class="btn primary" id="closeGuide">Let's play!</button></dialog>
+  <dialog id="reviewDialog" class="modal"><h2>⭐ Tester feedback</h2><p>Your feedback helps improve SpellClash. No account needed.</p><label>How fun was your session? <select id="funRating"><option value="5">5 — Super fun</option><option value="4">4 — Fun</option><option value="3">3 — Okay</option><option value="2">2 — Needs work</option><option value="1">1 — Not fun yet</option></select></label><label>How clear were the controls? <select id="clarityRating"><option value="5">5 — Very clear</option><option value="4">4 — Clear</option><option value="3">3 — Average</option><option value="2">2 — Confusing</option><option value="1">1 — Very confusing</option></select></label><label>What should we improve? <textarea id="testerComment" rows="3" maxlength="700" placeholder="Spell effects, word difficulty, connection, fairness..."></textarea></label><p class="hint">Feedback downloads as a text file on this computer. Give it to the team afterward.</p><div class="modal-actions"><button class="btn primary" id="saveReview">Save feedback</button><button class="btn" id="closeReview">Close</button></div></dialog>
+</main>
+<script src="effects.js" defer></script><script src="app.js?v=classmate-update-1" defer></script>
+<script src="practice.js?v=classmate-update-1" defer></script>
+</body></html>
