@@ -144,6 +144,7 @@
     return acceptedDelta;
   }
   const typing=SpellTyping.attach($('practiceInput'),{
+    errorArea:$('practicePlayArea'),errorNotice:$('practiceKeyNotice'),comboIndicator:$('practiceCombo'),
     getWord:()=>session?.word?.name||'',
     isActive:()=>{
       if(session?.running)updateClock();
@@ -182,7 +183,7 @@
       $('practiceFeedback').textContent=clean?'Spell cast! Keep your clean streak going.':'Spell cast! Complete the next word without a mistake to start a combo.';
       $('practiceFeedback').className='feedback good';
       session.word=pickWord();session.wordAccepted=0;session.wordMistakes=0;
-      typing.reset();stats();drawWord();
+      typing.reset({},{preserveFeedback:!clean});stats();drawWord();
     }
   });
   // Menu snapshots must not interrupt practice; stop local timers if a live match takes over.

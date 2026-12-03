@@ -116,7 +116,21 @@
   .frame-bar .connection { margin-left:auto; }
 }
 
-/* Wrong keys produce one soft, local cue. Repeated errors extend the glow. */
+/* Wrong keys have a persistent local warning and a short, throttled shake. */
 .typing-input { transition:border-color .15s ease,box-shadow .15s ease; }
-.typing-input.key-error { border-color:#ef9ba9; box-shadow:0 0 0 3px #d95f7a38,0 0 14px #d95f7a30; }
+.typing-input.key-error { border-color:#ff8799; outline:3px solid #ff8799; outline-offset:2px; background:#371326; box-shadow:0 0 0 7px #d95f7a38,0 0 24px #f3698c55; }
 @media(prefers-reduced-motion:reduce) { .typing-input { transition:none; } }
+
+.key-warning { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; max-width:460px; min-height:58px; margin:10px auto 8px; padding:8px 14px; box-sizing:border-box; border:2px solid #ff95a5; border-radius:10px; background:#7b2039; color:#fff; text-align:left; font-family:'Courier New',monospace; visibility:hidden; opacity:0; pointer-events:none; }
+.key-warning.is-visible { visibility:visible; opacity:1; }
+.key-warning strong { display:block; font-size:21px; line-height:1.15; font-weight:800; letter-spacing:.035em; }
+.key-warning-symbol { font-size:31px; font-weight:800; line-height:1; color:#ffe4e8; }
+.key-warning-detail { display:block; margin-top:3px; font-size:13px; line-height:1.25; color:#ffedf1; }
+.has-key-error { box-shadow:inset 0 0 0 2px #f87b91,0 0 20px #f3698c25; border-radius:14px; }
+.has-key-error .target-word .next { background:#ffd6df; color:#3c1021; outline:2px solid #ff8ba2; outline-offset:2px; border-radius:3px; }
+.combo-error { color:#fff0f4!important; background:#7b2039; outline:2px solid #ff95a5; outline-offset:4px; border-radius:4px; }
+.key-shake { animation:wrong-key-shake .22s ease-out both; }
+@keyframes wrong-key-shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-5px); } 40% { transform:translateX(5px); } 60% { transform:translateX(-3px); } 80% { transform:translateX(3px); } }
+.practice-play .target-word { margin-bottom:8px; }
+@media(max-width:650px) { .key-warning { gap:9px; padding:8px 10px; } .key-warning strong { font-size:18px; } .key-warning-detail { font-size:12px; } .key-warning-symbol { font-size:27px; } }
+@media(prefers-reduced-motion:reduce) { .key-shake { animation:none!important; } }

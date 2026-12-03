@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpellClash — Two-Player Prototype</title>
-<link rel="stylesheet" href="styles.css?v=autocast-1">
+<link rel="stylesheet" href="styles.css?v=wrong-key-2">
 </head>
 <body>
 <main class="frame" aria-live="polite">
@@ -32,6 +32,7 @@
     <div id="practicePlayArea" class="practice-play">
       <div id="practiceTier" class="tier-tag">tier 1 · novice</div>
       <div id="practiceWord" class="target-word" aria-live="polite">Press Start</div>
+      <div id="practiceKeyNotice" class="key-warning" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true"><span class="key-warning-symbol" aria-hidden="true">✕</span><span><strong>WRONG KEY</strong><span class="key-warning-detail">Combo reset · keep typing</span></span></div>
       <input id="practiceInput" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word — spells cast automatically" aria-label="Practice typing word" aria-describedby="practiceFeedback" autocorrect="off" disabled>
       <p id="practiceFeedback" class="feedback">Choose a difficulty and press Start.</p>
       <div class="practice-actions"><button class="btn primary" id="practiceStart">Start Practice</button><button class="btn" id="practiceExit">Back to Menu</button></div>
@@ -79,9 +80,9 @@
   </section>
   <section id="results" class="screen"><div class="results"><div class="result-tag">MATCH COMPLETE</div><h2 class="result-title" id="resultTitle">Victory</h2><p id="resultNote" class="subtext"></p><p id="resultAchievement" class="achievement"></p><div class="stat-grid"><div class="stat"><b id="accuracy">100%</b><span>typing accuracy</span></div><div class="stat"><b id="wpm">0</b><span>words per min</span></div><div class="stat"><b id="longest">×0</b><span>longest combo</span></div></div><div class="menu-actions"><button class="btn primary" id="rematchButton">Rematch<small>both players must choose this</small></button><button class="btn" id="menuButton">Back to menu</button></div><p id="rematchNote" class="hint"></p><button class="textbtn" id="rateMatchButton">⭐ Rate your experience</button></div></section>
   <div id="toast" class="toast" role="status"></div>
-  <dialog id="guideDialog" class="modal"><h2>✦ Your first duel</h2><p><strong>1.</strong> Type the highlighted letters in order. Finishing the word casts a spell automatically.</p><p><strong>2.</strong> A wrong key stays out of the box. A brief glow and message show the mistake, and your combo resets.</p><p><strong>3.</strong> Finish that word for normal damage. Your next word without a wrong key starts a new combo.</p><p><strong>4.</strong> Backspace and Delete are disabled during typing. Your correct letters stay in place.</p><p><strong>5.</strong> Reduce your opponent's HP to zero to win. Try Practice first, or invite a friend with a Private Room code.</p><button class="btn primary" id="closeGuide">Let's play!</button></dialog>
+  <dialog id="guideDialog" class="modal"><h2>✦ Your first duel</h2><p><strong>1.</strong> Type the highlighted letters in order. Finishing the word casts a spell automatically.</p><p><strong>2.</strong> A wrong key stays out of the box. A short shake, warning, and glow show the mistake, and your combo resets.</p><p><strong>3.</strong> Finish that word for normal damage. Your next word without a wrong key starts a new combo.</p><p><strong>4.</strong> Backspace and Delete are disabled during typing. Your correct letters stay in place.</p><p><strong>5.</strong> Reduce your opponent's HP to zero to win. Try Practice first, or invite a friend with a Private Room code.</p><button class="btn primary" id="closeGuide">Let's play!</button></dialog>
   <dialog id="reviewDialog" class="modal"><h2>⭐ Tester feedback</h2><p>Your feedback helps improve SpellClash. No account needed.</p><label>How fun was your session? <select id="funRating"><option value="5">5 — Super fun</option><option value="4">4 — Fun</option><option value="3">3 — Okay</option><option value="2">2 — Needs work</option><option value="1">1 — Not fun yet</option></select></label><label>How clear were the controls? <select id="clarityRating"><option value="5">5 — Very clear</option><option value="4">4 — Clear</option><option value="3">3 — Average</option><option value="2">2 — Confusing</option><option value="1">1 — Very confusing</option></select></label><label>What should we improve? <textarea id="testerComment" rows="3" maxlength="700" placeholder="Spell effects, word difficulty, connection, fairness..."></textarea></label><p class="hint">Feedback downloads as a text file on this computer. Give it to the team afterward.</p><div class="modal-actions"><button class="btn primary" id="saveReview">Save feedback</button><button class="btn" id="closeReview">Close</button></div></dialog>
 </main>
-<script src="effects.js" defer></script><script src="typing.js?v=autocast-1" defer></script><script src="app.js?v=autocast-1" defer></script>
-<script src="practice.js?v=autocast-1" defer></script>
+<script src="effects.js" defer></script><script src="typing.js?v=wrong-key-2" defer></script><script src="app.js?v=wrong-key-2" defer></script>
+<script src="practice.js?v=wrong-key-2" defer></script>
 </body></html>

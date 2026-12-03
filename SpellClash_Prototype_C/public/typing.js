@@ -4,25 +4,42 @@
 // correct prefix; a rejected key still belongs to this word's mistake count.
 const SpellTyping = (() => {
   const cues = new WeakMap();
-  function signalError(input) {
-    const cue = cues.get(input) || {timer:null, announced:-Infinity};
+  function signalError(input, targets = {}) {
+    const cue = cues.get(input) || {timer:null, shakeTimer:null, announced:-Infinity};
+    cue.area=targets.area;cue.notice=targets.notice;cue.combo=targets.combo;
     const time = performance.now();
     const announce = time - cue.announced >= 700;
     if (announce) cue.announced = time;
     clearTimeout(cue.timer);
     input.classList.add('key-error');
     input.setAttribute('aria-invalid','true');
-    // Repeated mistakes extend one glow instead of restarting a flashing effect.
-    cue.timer = setTimeout(() => {
-      input.classList.remove('key-error');
-      input.removeAttribute('aria-invalid');
-    },500);
+    cue.area?.classList.add('has-key-error');
+    cue.notice?.classList.add('is-visible');
+    cue.notice?.setAttribute('aria-hidden','false');
+    cue.combo?.classList.add('combo-error');
+    if(announce && cue.area) {
+      cue.area.classList.remove('key-shake');
+      void cue.area.offsetWidth;
+      cue.area.classList.add('key-shake');
+      clearTimeout(cue.shakeTimer);
+      cue.shakeTimer=setTimeout(()=>cue.area?.classList.remove('key-shake'),240);
+    }
+    // Keep one readable notice on screen. Rapid errors extend it rather than
+    // flashing it repeatedly; movement and sound are separately throttled.
+    cue.timer = setTimeout(() => clearError(input),1400);
     cues.set(input,cue);
     return announce;
   }
   function clearError(input) {
     const cue = cues.get(input);
-    if (cue) clearTimeout(cue.timer);
+    if (cue) {
+      clearTimeout(cue.timer);clearTimeout(cue.shakeTimer);
+      cue.area?.classList.remove('has-key-error');
+      cue.area?.classList.remove('key-shake');
+      cue.notice?.classList.remove('is-visible');
+      cue.notice?.setAttribute('aria-hidden','true');
+      cue.combo?.classList.remove('combo-error');
+    }
     input.classList.remove('key-error');
     input.removeAttribute('aria-invalid');
   }
@@ -38,7 +55,7 @@ const SpellTyping = (() => {
       input.value = typed;
       try { input.setSelectionRange(typed.length,typed.length); } catch {}
     }
-    function reset(value = {}) {
+    function reset(value = {}, resetOptions = {}) {
       generation++;
       const proposed = String(value.typed || '').toLowerCase();
       typed = word().startsWith(proposed) ? proposed : '';
@@ -47,7 +64,7 @@ const SpellTyping = (() => {
       composing = false;
       compositionCommit = null;
       clearTimeout(compositionTimer);
-      clearError(input);
+      if(!resetOptions.preserveFeedback)clearError(input);
       restore();
     }
     function accept(text) {
@@ -71,7 +88,9 @@ const SpellTyping = (() => {
         } else {
           mistakes++;
           restore();
-          options.onError?.({...state(),expected,announce:signalError(input)});
+          options.onError?.({...state(),expected,announce:signalError(input,{
+            area:options.errorArea,notice:options.errorNotice,combo:options.comboIndicator
+          })});
           if (generation !== before) break;
           options.onProgress?.(state());
           if (generation !== before) break;

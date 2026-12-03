@@ -110,15 +110,16 @@ function syncBattleTyping(state) {
   const remote=state.typing;
   if(!remote){$('wordInput').disabled=true;feedback('Refresh the page to load the updated typing controls.','bad');return;}
   if(activeWordId!==remote.wordId) {
+    const preserveFeedback=activeWordId!==null && state.combo===0;
     typingEpoch++;activeWordId=remote.wordId;pendingTyping=null;typingLocked=false;
     clearTimeout(typingRetry);typingRetry=null;
-    battleTyping.reset(remote);
+    battleTyping.reset(remote,{preserveFeedback});
     feedback(remote.mistakes?'Keep typing. This spell has no combo bonus.':'Complete the word to cast automatically.');
   } else {
     const local=battleTyping.state();
     // Keep local input that is newer than the server acknowledgement.
     if(remote.typed.length>local.typed.length || remote.mistakes>local.mistakes) {
-      battleTyping.reset({typed:remote.typed.length>local.typed.length?remote.typed:local.typed,mistakes:Math.max(remote.mistakes,local.mistakes)});
+      battleTyping.reset({typed:remote.typed.length>local.typed.length?remote.typed:local.typed,mistakes:Math.max(remote.mistakes,local.mistakes)},{preserveFeedback:true});
     }
   }
   $('wordInput').disabled=typingLocked;
@@ -211,6 +212,7 @@ $('leaveBattle').onclick=()=>{if(confirm('Leave this live match?'))perform('leav
 $('menuButton').onclick=()=>perform('leave');
 $('rematchButton').onclick=()=>perform('rematch');
 const battleTyping=SpellTyping.attach($('wordInput'),{
+  errorArea:$('wordStage'),errorNotice:$('battleKeyNotice'),comboIndicator:$('comboNote'),
   getWord:()=>current?.word?.name||'',
   isActive:()=>current?.status==='playing'&&!typingLocked&&$('battle').classList.contains('active'),
   onError:report=>{
