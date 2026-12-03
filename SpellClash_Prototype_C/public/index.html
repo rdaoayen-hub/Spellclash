@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpellClash — Two-Player Prototype</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=classmate-update-1">
 </head>
 <body>
 <main class="frame" aria-live="polite">
@@ -53,11 +53,28 @@
   </section>
   <section id="countdown" class="screen"><div class="countdown-stage"><span class="tier-tag">ARCANE DUEL</span><h2>Prepare your spells</h2><p id="versusNames" class="versus-names">YOU  ⚔  OPPONENT</p><div id="countdownNumber" class="countdown-number">3</div><p class="subtext">Both players start at the same time. Get your fingers ready!</p></div></section>
   <section id="battle" class="screen">
-    <div class="battle-top">
-      <div class="hp-row"><div class="hp-name" id="youName">You</div><div class="hp-bar"><div class="hp-fill" id="myHp"></div></div><div class="hp-num" id="myHpText">100 / 100</div></div>
-      <div class="hp-row right"><div class="hp-name" id="enemyName">Opponent</div><div class="hp-bar"><div class="hp-fill" id="enemyHp"></div></div><div class="hp-num" id="enemyHpText">100 / 100</div></div>
+    <div class="battle-heading"><span class="battle-kicker">LIVE DUEL</span><p>Type words to drain your opponent's health.</p></div>
+    <div class="battle-top" aria-label="Player health: you on the left, opponent on the right">
+      <div class="hp-card player-card" id="playerHealth">
+        <span class="hp-owner" id="youLabel">YOU</span>
+        <h2 class="hp-name" id="youName">Your name</h2>
+        <div class="hp-bar" id="myHpMeter" role="progressbar" aria-labelledby="youLabel youName" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 out of 100 health points">
+          <div class="hp-fill" id="myHp"></div>
+        </div>
+        <strong class="hp-num" id="myHpText">100 / 100 HP</strong>
+        <p class="hp-status" id="myHpStatus">Your health</p>
+      </div>
+      <div class="hp-card opponent-card" id="opponentHealth">
+        <span class="hp-owner" id="enemyLabel">OPPONENT</span>
+        <h2 class="hp-name" id="enemyName">Opponent's name</h2>
+        <div class="hp-bar" id="enemyHpMeter" role="progressbar" aria-labelledby="enemyLabel enemyName" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 out of 100 health points">
+          <div class="hp-fill" id="enemyHp"></div>
+        </div>
+        <strong class="hp-num" id="enemyHpText">100 / 100 HP</strong>
+        <p class="hp-status" id="enemyHpStatus">Opponent's health</p>
+      </div>
     </div>
-    <div class="word-stage" id="wordStage"><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="impactNumber" class="impact-number" aria-hidden="true"></div><div id="streakBanner" class="streak-banner" aria-hidden="true"></div><div class="combo-note" id="comboNote">combo ×0</div><span class="tier-tag" id="tierTag">tier 1 · novice</span><div class="target-word" id="targetWord">magic</div><div class="typed-line"><input id="wordInput" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word here" aria-label="Type the shown word"></div><div class="dmg-float" id="damagePreview">3 damage + combo bonus</div><div id="battleFeedback" class="feedback">Type the entire word and press Enter</div></div>
+    <div class="word-stage" id="wordStage"><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="impactNumber" class="impact-number" aria-hidden="true"></div><div id="streakBanner" class="streak-banner" aria-hidden="true"></div><div class="word-meta"><div class="combo-note" id="comboNote">combo ×0</div><span class="tier-tag" id="tierTag">tier 1 · novice</span></div><div class="target-word" id="targetWord">magic</div><div class="typed-line"><input id="wordInput" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word here" aria-label="Type the shown word"></div><div class="cast-details"><div class="dmg-float" id="damagePreview">3 damage + combo bonus</div><div id="battleFeedback" class="feedback">Type the entire word and press Enter</div></div></div>
     <div class="battle-footer"><div><span id="correctCount">0</span> correct &nbsp; • &nbsp; <span id="wrongCount">0</span> mistakes</div><button class="textbtn" id="leaveBattle">Leave match</button></div>
   </section>
   <section id="results" class="screen"><div class="results"><div class="result-tag">MATCH COMPLETE</div><h2 class="result-title" id="resultTitle">Victory</h2><p id="resultNote" class="subtext"></p><p id="resultAchievement" class="achievement"></p><div class="stat-grid"><div class="stat"><b id="accuracy">100%</b><span>accuracy</span></div><div class="stat"><b id="wpm">0</b><span>words per min</span></div><div class="stat"><b id="longest">×0</b><span>longest combo</span></div></div><div class="menu-actions"><button class="btn primary" id="rematchButton">Rematch<small>both players must choose this</small></button><button class="btn" id="menuButton">Back to menu</button></div><p id="rematchNote" class="hint"></p><button class="textbtn" id="rateMatchButton">⭐ Rate your experience</button></div></section>
@@ -65,6 +82,6 @@
   <dialog id="guideDialog" class="modal"><h2>✦ Your first duel</h2><p><strong>1.</strong> Type the glowing word exactly as shown.</p><p><strong>2.</strong> Press <kbd>Enter</kbd> to cast your spell and damage the opponent.</p><p><strong>3.</strong> Correct words build a combo. A miss resets it.</p><p><strong>4.</strong> Different word tiers deal different damage. Reduce your rival's HP to zero to win.</p><p><strong>5.</strong> Try Practice first, or invite a friend with a Private Room code.</p><button class="btn primary" id="closeGuide">Let's play!</button></dialog>
   <dialog id="reviewDialog" class="modal"><h2>⭐ Tester feedback</h2><p>Your feedback helps improve SpellClash. No account needed.</p><label>How fun was your session? <select id="funRating"><option value="5">5 — Super fun</option><option value="4">4 — Fun</option><option value="3">3 — Okay</option><option value="2">2 — Needs work</option><option value="1">1 — Not fun yet</option></select></label><label>How clear were the controls? <select id="clarityRating"><option value="5">5 — Very clear</option><option value="4">4 — Clear</option><option value="3">3 — Average</option><option value="2">2 — Confusing</option><option value="1">1 — Very confusing</option></select></label><label>What should we improve? <textarea id="testerComment" rows="3" maxlength="700" placeholder="Spell effects, word difficulty, connection, fairness..."></textarea></label><p class="hint">Feedback downloads as a text file on this computer. Give it to the team afterward.</p><div class="modal-actions"><button class="btn primary" id="saveReview">Save feedback</button><button class="btn" id="closeReview">Close</button></div></dialog>
 </main>
-<script src="effects.js" defer></script><script src="app.js" defer></script>
-<script src="practice.js" defer></script>
+<script src="effects.js" defer></script><script src="app.js?v=classmate-update-1" defer></script>
+<script src="practice.js?v=classmate-update-1" defer></script>
 </body></html>

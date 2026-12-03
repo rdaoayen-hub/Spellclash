@@ -30,7 +30,14 @@ function update(state) {
     display('countdown');
     $('versusNames').textContent=state.name+'   ⚔   '+(state.opponent?.name||'Opponent');
     clearInterval(countdownTimer);
-    const tick=()=>{$('countdownNumber').textContent=String(Math.max(1,Math.ceil(((state.startsAt||Date.now()+3000)-Date.now())/1000)));};
+    // Use server-provided time, not the local device clock. performance.now() is
+    // monotonic, so incorrectly configured device dates cannot skew the countdown.
+    const remainingAtReceipt = Math.max(0,(state.startsAt||0)-(state.serverNow||0));
+    const receivedAt = performance.now();
+    const tick=()=>{
+      const remaining = Math.max(0, remainingAtReceipt-(performance.now()-receivedAt));
+      $('countdownNumber').textContent=String(Math.min(3,Math.max(1,Math.ceil(remaining/1000))));
+    };
     tick();countdownTimer=setInterval(tick,100);
     return;
   }
@@ -50,9 +57,8 @@ function update(state) {
     }
     display('battle');
     $('youName').textContent=state.name;$('enemyName').textContent=state.opponent?.name||'Opponent';
-    for(const [bar,num,value] of [['myHp','myHpText',state.hp],['enemyHp','enemyHpText',state.opponent?.hp??100]]) {
-      $(bar).style.width=value+'%';$(bar).classList.toggle('low',value<=30);$(num).textContent=value+' / 100';
-    }
+    renderHealth('myHp','myHpText','myHpMeter','playerHealth','myHpStatus',state.hp,'Your health');
+    renderHealth('enemyHp','enemyHpText','enemyHpMeter','opponentHealth','enemyHpStatus',state.opponent?.hp??100,"Opponent's health");
     $('comboNote').textContent='combo ×'+state.combo;
     const word=state.word?.name||'';
     const tier=state.word?.tier||1;
@@ -85,6 +91,17 @@ function update(state) {
     $('rematchNote').textContent=state.rematchReady?'Waiting for your opponent to accept the rematch…':'Both players must choose Rematch to restart.';
     if(finishedMatch!==state.matchId){finishedMatch=state.matchId;SpellFX.play(won?'victory':'defeat');}
   }
+}
+function renderHealth(barId,numberId,meterId,cardId,statusId,hp,label) {
+  const value=Math.max(0,Math.min(100,Number(hp)||0));
+  const low=value<=30;
+  $(barId).style.width=value+'%';
+  $(barId).classList.toggle('low',low);
+  $(numberId).textContent=value+' / 100 HP';
+  $(meterId).setAttribute('aria-valuenow',String(value));
+  $(meterId).setAttribute('aria-valuetext',value+' out of 100 health points'+(low?' — low health':''));
+  $(cardId).classList.toggle('low-health',low);
+  $(statusId).textContent=low?'LOW HEALTH':label;
 }
 function highlightWord(word, typed) {
   const target=$('targetWord');target.replaceChildren();

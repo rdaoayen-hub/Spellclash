@@ -11,7 +11,7 @@ const MAX_HP = 100;
 const MAX_BODY = 10_000;
 const DISCONNECT_GRACE_MS = 30_000;
 const WORDS = require('./public/words.json');
-const COUNTDOWN_MS = 3200;
+const COUNTDOWN_MS = 3000;
 const players = new Map();
 const matches = new Map();
 let waitingId = null;
@@ -43,6 +43,7 @@ function snapshot(player) {
     opponent:opponent?{name:opponent.name,hp:game.hp[opponent.id],connected:opponent.connected}:null,
     word:game?.status==='playing'?game.words[player.id]:null,
     startsAt:game?.startsAt||null,
+    serverNow:now(),
     combo:game?.combo[player.id]||0,stats:game?.stats[player.id]||{correct:0,wrong:0,letters:0,longest:0},
     winner:game?.winner||null,finished:game?.finished||null,
     rematchReady:game?.rematch.has(player.id)||false,
