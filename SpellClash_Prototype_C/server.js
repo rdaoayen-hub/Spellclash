@@ -12,6 +12,7 @@ const MAX_BODY = 10_000;
 const DISCONNECT_GRACE_MS = 30_000;
 const WORDS = require('./public/words.json');
 const COUNTDOWN_MS = 3000;
+const CAST_INTERVAL_MS = 170;
 const players = new Map();
 const matches = new Map();
 let waitingId = null;
@@ -32,6 +33,8 @@ const json = (res, status, value) => {
   res.end(JSON.stringify(value));
 };
 function getPlayer(id) { return players.get(id); }
+const newTyping = () => ({wordId:newId(),typed:'',mistakes:0});
+const newStats = () => ({correct:0,wrong:0,letters:0,acceptedKeys:0,longest:0,started:now()});
 function snapshot(player) {
   const game = player.matchId && matches.get(player.matchId);
   const opponent = game && game.players.map(id=>getPlayer(id)).find(p=>p&&p.id!==player.id);
@@ -39,12 +42,14 @@ function snapshot(player) {
     id:player.id,name:player.name,mode:player.mode,roomCode:player.roomCode||null,
     status:game?game.status:player.status,
     matchId:game?.id||null,
+    revision:game?.revision||0,
     hp:game?game.hp[player.id]:MAX_HP,
     opponent:opponent?{name:opponent.name,hp:game.hp[opponent.id],connected:opponent.connected}:null,
     word:game?.status==='playing'?game.words[player.id]:null,
+    typing:game?.status==='playing'?{...game.typing[player.id]}:null,
     startsAt:game?.startsAt||null,
     serverNow:now(),
-    combo:game?.combo[player.id]||0,stats:game?.stats[player.id]||{correct:0,wrong:0,letters:0,longest:0},
+    combo:game?.combo[player.id]||0,stats:game?.stats[player.id]||{correct:0,wrong:0,letters:0,acceptedKeys:0,longest:0},
     winner:game?.winner||null,finished:game?.finished||null,
     rematchReady:game?.rematch.has(player.id)||false,
     waitingFor:game?.status==='waiting'?'opponent':null
@@ -55,18 +60,23 @@ function emit(player) {
   const value='data: '+JSON.stringify(snapshot(player))+'\n\n';
   for(const res of player.listeners) { try {res.write(value);}catch{player.listeners.delete(res);} }
 }
-function emitMatch(match) {for(const id of match.players)emit(getPlayer(id));}
+function emitMatch(match) {match.revision++;for(const id of match.players)emit(getPlayer(id));}
+function startMatch(game) {
+  if(matches.get(game.id)!==game || game.status!=='countdown')return;
+  game.status='playing';
+  for(const id of game.players)game.stats[id].started=now();
+  emitMatch(game);
+}
 function makeMatch(a,b,roomCode) {
   const id=newId(); const ids=[a.id,b.id];
-  const game={id,players:ids,status:'countdown',roomCode:roomCode||null,startsAt:now()+COUNTDOWN_MS, countdownTimer:null,
+  const game={id,revision:0,players:ids,status:'countdown',roomCode:roomCode||null,startsAt:now()+COUNTDOWN_MS, countdownTimer:null,
     hp:{[a.id]:MAX_HP,[b.id]:MAX_HP}, words:{[a.id]:chooseWord(a.id),[b.id]:chooseWord(b.id)},
-    combo:{[a.id]:0,[b.id]:0}, stats:{
-      [a.id]:{correct:0,wrong:0,letters:0,longest:0,started:now()},
-      [b.id]:{correct:0,wrong:0,letters:0,longest:0,started:now()}
-    },winner:null,finished:null,rematch:new Set(),lastSubmit:{[a.id]:0,[b.id]:0}};
+    typing:{[a.id]:newTyping(),[b.id]:newTyping()},
+    combo:{[a.id]:0,[b.id]:0},stats:{[a.id]:newStats(),[b.id]:newStats()},
+    winner:null,finished:null,rematch:new Set(),lastSubmit:{[a.id]:0,[b.id]:0}};
   matches.set(id,game);
   for(const p of [a,b]) {p.matchId=id;p.status='countdown';p.mode=roomCode?'private':'quick';p.roomCode=roomCode||null;}
-  game.countdownTimer=setTimeout(()=>{if(matches.get(id)===game && game.status==='countdown'){game.status='playing';emitMatch(game);}},COUNTDOWN_MS);
+  game.countdownTimer=setTimeout(()=>startMatch(game),COUNTDOWN_MS);
   emitMatch(game);
   return game;
 }
@@ -89,9 +99,9 @@ function resetMatch(game) {
   clearTimeout(game.countdownTimer);game.status='countdown';game.startsAt=now()+COUNTDOWN_MS;game.winner=null;game.finished=null;game.rematch.clear();
   for(const id of game.players) {
     game.hp[id]=MAX_HP;game.words[id]=chooseWord(id);game.combo[id]=0;
-    game.stats[id]={correct:0,wrong:0,letters:0,longest:0,started:now()};game.lastSubmit[id]=0;
+    game.typing[id]=newTyping();game.stats[id]=newStats();game.lastSubmit[id]=0;
   }
-  game.countdownTimer=setTimeout(()=>{if(matches.get(game.id)===game && game.status==='countdown'){game.status='playing';emitMatch(game);}},COUNTDOWN_MS);
+  game.countdownTimer=setTimeout(()=>startMatch(game),COUNTDOWN_MS);
   emitMatch(game);
 }
 async function parseBody(req){
@@ -124,11 +134,16 @@ async function handler(req,res) {
     if(!player)return json(res,404,{error:'Create a session first'});
     res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
     res.write(': connected\n\n');
-    player.listeners.add(res);player.connected=true;clearTimeout(player.disconnectTimer);emit(player);
+    player.listeners.add(res);player.connected=true;clearTimeout(player.disconnectTimer);
+    const activeMatch=player.matchId&&matches.get(player.matchId);
+    if(activeMatch)emitMatch(activeMatch);else emit(player);
     const ping=setInterval(()=>{try{res.write(': ping\n\n');}catch{}},15000);
     req.on('close',()=>{
       clearInterval(ping);player.listeners.delete(res);
-      if(player.listeners.size===0){player.connected=false;player.disconnectTimer=setTimeout(()=>{
+      if(player.listeners.size===0){player.connected=false;
+        const disconnectedMatch=player.matchId&&matches.get(player.matchId);
+        if(disconnectedMatch)emitMatch(disconnectedMatch);
+        player.disconnectTimer=setTimeout(()=>{
         if(!player.connected&&player.matchId){const game=matches.get(player.matchId);if(game&&game.status==='playing'){
           const other=game.players.find(id=>id!==player.id);game.status='finished';game.winner=other;game.finished=now();emitMatch(game);
         }}
@@ -172,26 +187,47 @@ async function handler(req,res) {
       leave(player,false);makeMatch(host,player,code);return json(res,200,snapshot(player));
     }
     if(url.pathname==='/api/word') {
+      return json(res,409,{error:'The typing controls have changed. Refresh the page to cast spells automatically.'});
+    }
+    if(url.pathname==='/api/typing') {
       const game=player.matchId&&matches.get(player.matchId);
-      if(!game||game.status!=='playing')return json(res,409,{error:'No active match'});
-      if(now()-game.lastSubmit[player.id]<170)return json(res,429,{error:'Too fast; try again.'});
-      game.lastSubmit[player.id]=now();
-      const input=String(body.word||'').toLowerCase().trim();
-      const current=game.words[player.id];
-      if(input===current.name) {
-        game.combo[player.id]++;
-        const bonus=Math.min(3,Math.floor((game.combo[player.id]-1)/3));
-        const damage=current.damage+bonus;
+      if(!game)return json(res,409,{error:'No active match',cast:false,...snapshot(player)});
+      if(body.matchId!==game.id)return json(res,200,{stale:true,cast:false,...snapshot(player)});
+      if(game.status!=='playing')return json(res,409,{error:'No active match',cast:false,...snapshot(player)});
+      const input=game.typing[player.id];
+      // Unique word IDs make retries, delayed reports and previous-round input harmless.
+      if(body.wordId!==input.wordId)return json(res,200,{stale:true,cast:false,...snapshot(player)});
+      if(typeof body.typed!=='string' || !Number.isSafeInteger(body.mistakes) || body.mistakes<0 || body.mistakes>10_000) {
+        return json(res,400,{error:'Invalid typing report'});
+      }
+      const typed=body.typed.toLowerCase();
+      const word=game.words[player.id];
+      if(!word.name.startsWith(typed))return json(res,400,{error:'Only the next correct letter can be entered'});
+      const stat=game.stats[player.id];
+      const addedLetters=Math.max(0,typed.length-input.typed.length);
+      const addedMistakes=Math.max(0,body.mistakes-input.mistakes);
+      if(addedLetters){input.typed=typed;stat.acceptedKeys+=addedLetters;}
+      if(addedMistakes){input.mistakes=body.mistakes;stat.wrong+=addedMistakes;game.combo[player.id]=0;}
+      let cast=false,clean=input.mistakes===0,damage=0;
+      if(input.typed===word.name) {
+        const retryAfterMs=Math.max(0,CAST_INTERVAL_MS-(now()-game.lastSubmit[player.id]));
+        if(retryAfterMs>0) {
+          // Progress and mistakes are preserved even when a very fast cast must wait.
+          if(addedLetters||addedMistakes)emitMatch(game);
+          return json(res,429,{error:'Preparing the next spell.',retryAfterMs,cast:false,...snapshot(player)});
+        }
+        cast=true;game.lastSubmit[player.id]=now();
+        game.combo[player.id]=clean?game.combo[player.id]+1:0;
+        const bonus=clean?Math.min(3,Math.floor((game.combo[player.id]-1)/3)):0;
+        damage=word.damage+bonus;
         const opponentId=game.players.find(id=>id!==player.id);
         game.hp[opponentId]=Math.max(0,game.hp[opponentId]-damage);
-        const stat=game.stats[player.id];stat.correct++;stat.letters+=input.length;stat.longest=Math.max(stat.longest,game.combo[player.id]);
-        game.words[player.id]=chooseWord(player.id);
+        stat.correct++;stat.letters+=word.name.length;stat.longest=Math.max(stat.longest,game.combo[player.id]);
+        game.words[player.id]=chooseWord(player.id);game.typing[player.id]=newTyping();
         if(game.hp[opponentId]===0){game.status='finished';game.winner=player.id;game.finished=now();}
-      } else {
-        game.combo[player.id]=0;game.stats[player.id].wrong++;
       }
-      emitMatch(game);
-      return json(res,200,{correct:input===current.name,...snapshot(player)});
+      if(addedLetters||addedMistakes||cast)emitMatch(game);
+      return json(res,200,{cast,clean,damage,...snapshot(player)});
     }
     if(url.pathname==='/api/rematch') {
       const game=player.matchId&&matches.get(player.matchId);

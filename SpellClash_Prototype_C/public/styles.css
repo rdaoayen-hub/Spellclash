@@ -115,3 +115,8 @@
   .audio-toggle { margin-left:0; }
   .frame-bar .connection { margin-left:auto; }
 }
+
+/* Wrong keys produce one soft, local cue. Repeated errors extend the glow. */
+.typing-input { transition:border-color .15s ease,box-shadow .15s ease; }
+.typing-input.key-error { border-color:#ef9ba9; box-shadow:0 0 0 3px #d95f7a38,0 0 14px #d95f7a30; }
+@media(prefers-reduced-motion:reduce) { .typing-input { transition:none; } }

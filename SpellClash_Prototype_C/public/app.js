@@ -1,6 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let current = null, stream = null, pending = false, finishedMatch = null, lastCombo = 0, countdownTimer = null;
+let current = null, stream = null, pending = false, finishedMatch = null, countdownTimer = null;
+let activeWordId = null, typingEpoch = 0, pendingTyping = null;
+let typingInFlight = false, typingRetry = null, typingLocked = false;
 const storageKey = 'spellclash-prototype-id';
 const display = screen => {for(const section of document.querySelectorAll('.screen')) section.classList.toggle('active',section.id===screen);};
 function toast(message) { const el=$('toast'); el.textContent=message;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),3500); }
@@ -9,7 +11,10 @@ function name(){return ($('playerName').value||'Player').trim().slice(0,18)||'Pl
 async function api(endpoint, data={}) {
   const response=await fetch('/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:current?.id,...data})});
   const result=await response.json();
-  if(!response.ok) throw new Error(result.error||'Request failed');
+  if(!response.ok) {
+    const error=new Error(result.error||'Request failed');
+    error.status=response.status;error.result=result;throw error;
+  }
   return result;
 }
 function setConnected(status) {$('connection').textContent=status?'● Connected':'● Reconnecting…';$('connection').classList.toggle('offline',!status);}
@@ -21,7 +26,10 @@ function useStream(id) {
   stream.onmessage=event=>{try{update(JSON.parse(event.data));}catch(e){console.warn(e);}};
 }
 function update(state) {
+  // A POST response and a streamed snapshot can arrive in either order.
+  if(state.matchId && state.matchId===current?.matchId && state.revision<current.revision)return;
   const previous=current;current=state;
+  if(state.status!=='playing')stopBattleTyping();
   if(state.status==='menu') {clearInterval(countdownTimer);display('menu');if(previous?.status==='playing'||previous?.status==='waiting'||previous?.status==='countdown')toast('Returned to the main menu.');return;}
   if(state.status==='waiting') {
     display('room');$('roomCodePanel').hidden=state.mode!=='private';$('activeCode').textContent=state.roomCode||'------';return;
@@ -48,6 +56,7 @@ function update(state) {
       const amount=previous.opponent.hp-state.opponent.hp;
       SpellFX.burst('cast','-'+amount+' HP'); SpellFX.play('hit');
     }
+    if(previous?.status==='playing' && state.stats.correct>previous.stats.correct)SpellFX.play('cast');
     if(previous?.status==='playing' && previous.hp>state.hp){
       $('myHp').parentElement.classList.remove('hit-flash');void $('myHp').offsetWidth;$('myHp').parentElement.classList.add('hit-flash');
     }
@@ -59,16 +68,11 @@ function update(state) {
     $('youName').textContent=state.name;$('enemyName').textContent=state.opponent?.name||'Opponent';
     renderHealth('myHp','myHpText','myHpMeter','playerHealth','myHpStatus',state.hp,'Your health');
     renderHealth('enemyHp','enemyHpText','enemyHpMeter','opponentHealth','enemyHpStatus',state.opponent?.hp??100,"Opponent's health");
-    $('comboNote').textContent='combo ×'+state.combo;
     const word=state.word?.name||'';
     const tier=state.word?.tier||1;
     $('tierTag').textContent='tier '+tier+' · '+(['novice','mystic','arcane'][tier-1]||'arcane');
-    const nextCombo=(state.combo||0)+1;
-    const bonus=Math.min(3,Math.floor((nextCombo-1)/3));
-    $('damagePreview').textContent='+'+((state.word?.damage||0)+bonus)+' damage on cast'+(bonus?' (includes +'+bonus+' combo)':'');
-    $('correctCount').textContent=state.stats.correct;$('wrongCount').textContent=state.stats.wrong;
-    if(previous?.status!=='playing'||previous?.word?.name!==word){$('wordInput').value='';feedback('Type the word and press Enter');}
-    highlightWord(word,$('wordInput').value.toLowerCase());
+    syncBattleTyping(state);
+    drawBattleTyping();
     if(document.activeElement!==$('wordInput'))$('wordInput').focus({preventScroll:true});
     finishedMatch=null;
     return;
@@ -80,16 +84,89 @@ function update(state) {
     $('resultTitle').textContent=won?'Victory!':'Defeat';
     $('resultTitle').style.color=won?'var(--hp)':'var(--low)';
     const s=state.stats;
-    $('accuracy').textContent=(s.correct+s.wrong?Math.round(100*s.correct/(s.correct+s.wrong)):0)+'%';
+    $('accuracy').textContent=keyAccuracy(s)+'%';
     $('longest').textContent='×'+s.longest;
     const minutes=Math.max(1/60,((state.finished||Date.now())-(s.started||Date.now()))/60000);
     $('wpm').textContent=Math.round((s.letters/5)/minutes);
     $('resultNote').textContent='Opponent: '+(state.opponent?.name||'Player');
-    const accuracy=s.correct+s.wrong?Math.round(100*s.correct/(s.correct+s.wrong)):0;
+    const accuracy=keyAccuracy(s);
     $('resultAchievement').textContent=SpellFX.achievement(s.correct,s.longest,accuracy);
     $('rematchButton').disabled=state.rematchReady;
     $('rematchNote').textContent=state.rematchReady?'Waiting for your opponent to accept the rematch…':'Both players must choose Rematch to restart.';
     if(finishedMatch!==state.matchId){finishedMatch=state.matchId;SpellFX.play(won?'victory':'defeat');}
+  }
+}
+function keyAccuracy(stats) {
+  const accepted=stats.acceptedKeys||0,total=accepted+(stats.wrong||0);
+  return total?Math.round(100*accepted/total):0;
+}
+function stopBattleTyping() {
+  if(activeWordId!==null)typingEpoch++;
+  activeWordId=null;pendingTyping=null;typingLocked=false;
+  clearTimeout(typingRetry);typingRetry=null;
+  battleTyping.reset();$('wordInput').disabled=true;
+}
+function syncBattleTyping(state) {
+  const remote=state.typing;
+  if(!remote){$('wordInput').disabled=true;feedback('Refresh the page to load the updated typing controls.','bad');return;}
+  if(activeWordId!==remote.wordId) {
+    typingEpoch++;activeWordId=remote.wordId;pendingTyping=null;typingLocked=false;
+    clearTimeout(typingRetry);typingRetry=null;
+    battleTyping.reset(remote);
+    feedback(remote.mistakes?'Keep typing. This spell has no combo bonus.':'Complete the word to cast automatically.');
+  } else {
+    const local=battleTyping.state();
+    // Keep local input that is newer than the server acknowledgement.
+    if(remote.typed.length>local.typed.length || remote.mistakes>local.mistakes) {
+      battleTyping.reset({typed:remote.typed.length>local.typed.length?remote.typed:local.typed,mistakes:Math.max(remote.mistakes,local.mistakes)});
+    }
+  }
+  $('wordInput').disabled=typingLocked;
+  // A refresh can restore a complete word waiting for the server cast cooldown.
+  if(remote.typed===state.word.name && !typingLocked)queueTyping(battleTyping.state());
+}
+function drawBattleTyping() {
+  if(current?.status!=='playing'||!current.typing)return;
+  const local=battleTyping.state();
+  const dirty=local.mistakes>0;
+  const combo=dirty?0:current.combo;
+  const bonus=dirty?0:Math.min(3,Math.floor(combo/3));
+  $('comboNote').textContent='combo ×'+combo;
+  $('damagePreview').textContent='+'+((current.word?.damage||0)+bonus)+' damage on cast'+(dirty?' · no combo bonus':bonus?' (includes +'+bonus+' combo)':'');
+  $('correctCount').textContent=current.stats.correct;
+  $('wrongCount').textContent=current.stats.wrong+Math.max(0,local.mistakes-current.typing.mistakes);
+  highlightWord(current.word.name,local.typed);
+}
+function queueTyping(report) {
+  if(current?.status!=='playing'||!activeWordId||typingLocked)return;
+  pendingTyping={epoch:typingEpoch,matchId:current.matchId,wordId:activeWordId,typed:report.typed,mistakes:report.mistakes};
+  void flushTyping();
+}
+async function flushTyping() {
+  if(typingLocked||typingInFlight||typingRetry||!pendingTyping)return;
+  const report=pendingTyping;pendingTyping=null;typingInFlight=true;
+  const stillCurrent=()=>report.epoch===typingEpoch&&report.matchId===current?.matchId&&report.wordId===activeWordId;
+  try {
+    const result=await api('typing',{matchId:report.matchId,wordId:report.wordId,typed:report.typed,mistakes:report.mistakes});
+    if(stillCurrent())update(result);
+  } catch(error) {
+    if(stillCurrent()) {
+      if(error.result?.matchId===report.matchId)update(error.result);
+      if(stillCurrent() && (error.status===429 || !error.status || error.status>=500)) {
+        // Cumulative reports can be retried without counting a key twice.
+        pendingTyping ||= report;
+        const delay=error.status===429?Math.max(20,Number(error.result?.retryAfterMs)||170):750;
+        if(error.status!==429)feedback('Connection interrupted. Your typed letters are saved.','bad');
+        typingRetry=setTimeout(()=>{typingRetry=null;void flushTyping();},delay);
+      } else if(stillCurrent()) {
+        typingLocked=true;$('wordInput').disabled=true;
+        pendingTyping=null;clearTimeout(typingRetry);typingRetry=null;
+        feedback(error.message+' Return to the menu or refresh to reconnect.','bad');
+      }
+    }
+  } finally {
+    typingInFlight=false;
+    if(pendingTyping&&!typingRetry)void flushTyping();
   }
 }
 function renderHealth(barId,numberId,meterId,cardId,statusId,hp,label) {
@@ -113,8 +190,7 @@ function highlightWord(word, typed) {
   const b=document.createElement('span');b.className='next';b.textContent=word.slice(done,done+1);
   const c=document.createElement('span');c.className='rest';c.textContent=word.slice(done+1);
   target.append(a,b,c);
-  if(typed&&!isPrefix){feedback('Check your spelling before pressing Enter','bad');target.classList.add('typing-error');}
-  else target.classList.remove('typing-error');
+  target.classList.remove('typing-error');
 }
 async function perform(action,payload={}) {
   if(pending)return;
@@ -134,15 +210,15 @@ $('cancelButton').onclick=()=>perform('leave');
 $('leaveBattle').onclick=()=>{if(confirm('Leave this live match?'))perform('leave');};
 $('menuButton').onclick=()=>perform('leave');
 $('rematchButton').onclick=()=>perform('rematch');
-$('wordInput').addEventListener('input',()=>{if(current?.status==='playing')highlightWord(current.word.name,$('wordInput').value.trim().toLowerCase());});
-$('wordInput').addEventListener('keydown',async e=>{
-  if(e.key!=='Enter'||pending||current?.status!=='playing')return;
-  e.preventDefault();pending=true;const submitted=$('wordInput').value.trim();
-  try {const result=await api('word',{word:submitted});
-    if(result.correct) {feedback('Spell cast!','good');SpellFX.play('cast');$('wordInput').value='';}
-    else {feedback('Miss! Combo reset. Try again.','bad');SpellFX.play('miss');SpellFX.burst('miss','MISS');$('wordInput').value='';}
-    update(result);
-  } catch(e){feedback(e.message,'bad');} finally{pending=false;}
+const battleTyping=SpellTyping.attach($('wordInput'),{
+  getWord:()=>current?.word?.name||'',
+  isActive:()=>current?.status==='playing'&&!typingLocked&&$('battle').classList.contains('active'),
+  onError:report=>{
+    feedback(report.mistakes===1?'Wrong key! Combo broken. Keep typing.':'Wrong key — try again.','bad');
+    if(report.announce)SpellFX.play('miss');
+  },
+  onProgress:report=>{drawBattleTyping();queueTyping(report);},
+  onComplete:()=>feedback('Casting spell…')
 });
 (async function boot(){
   try {

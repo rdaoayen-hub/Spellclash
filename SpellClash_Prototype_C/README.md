@@ -7,7 +7,8 @@ A playable browser-based prototype following the group's original purple SpellCl
 - Two-player Quick Match or private room code
 - Real-time typing battle in two browsers, synchronized HP and win/loss results
 - Difficulty tiers: harder words cause more damage
-- Bonus damage for consecutive correct words; mistakes reset combos
+- Automatic casting when a word is complete; only the correct next letter enters the typing box
+- Bonus damage for consecutive words without a wrong key; rejected keys immediately reset combos
 - Result screen with accuracy, words per minute, and longest combo
 - Both players can accept a rematch
 - No database or extra npm dependencies required
@@ -42,9 +43,12 @@ A playable browser-based prototype following the group's original purple SpellCl
 **Hosting is not included**. Free hosting may sleep, disconnect long-lived connections, or limit usage; read the provider's current conditions. For a reliable class demo, use local Wi-Fi as the fallback.
 
 ## How gameplay works
-- Type the exact displayed word and press **Enter**.
-- Successful words do 3, 5, or 7 HP damage by difficulty tier. Every 3 consecutive correct words adds +1 bonus damage, capped at +3 (starting at a combo of 4). This deliberately makes duels longer and gives players more time to react.
-- Wrong words cause no damage and reset the combo.
+- Type the displayed word. The spell casts automatically when the final correct letter is entered; Enter is not required.
+- Only the correct next letter is accepted. A wrong key is rejected, produces a brief border glow/message, and immediately resets the combo. Correct letters stay in place.
+- Backspace and Delete do nothing inside the gameplay field. Name and room-code editing still works normally. Held-key repeat, paste, cut, and drop cannot fill a word.
+- Successful words do 3, 5, or 7 HP damage by difficulty tier. Every 3 consecutive words completed without a wrong key adds +1 bonus damage, capped at +3 (starting at a combo of 4). This deliberately makes duels longer and gives players more time to react.
+- Finishing a word after a rejected key deals its normal base damage and leaves the combo at 0. The next word without a mistake starts a new combo at 1.
+- Typing accuracy is accepted letters divided by all attempted letters (accepted letters plus rejected keys), including input in an unfinished word. WPM uses completed-word characters divided by five and elapsed minutes.
 - Both players start at 100 HP; the first to drain the opponent to 0 wins.
 - If one player disconnects for more than 30 seconds during a match, the other wins.
 - Rematch requires agreement by both players.
@@ -57,13 +61,15 @@ A playable browser-based prototype following the group's original purple SpellCl
 - A simple HTTP + Server-Sent Events transport is used instead of Socket.IO, allowing the project to start without downloading npm packages.
 
 ## Developer checks
-Run `npm test` to verify the multiplayer matching, server-side word validation, HP synchronization, winner detection, and rematches.
+Run `npm test` to verify automatic casting, rejected-key controls, practice lifecycle, multiplayer matching, cumulative input validation, HP synchronization, duplicate and late reports, winner detection, and rematches.
 
 ## Folder layout
 - `server.js` — Node.js server and game logic
 - `public/index.html` — interface screens
 - `public/styles.css` — design styling
 - `public/app.js` — browser interactions and live updates
+- `public/typing.js` — shared letter-by-letter controls and error feedback
+- `public/practice.js` — solo practice and scoring
 - `tests/` — automated game-flow tests
 
 ## Troubleshooting
@@ -73,8 +79,8 @@ Run `npm test` to verify the multiplayer matching, server-side word validation, 
 - **Refresh during a match:** The browser will attempt to reconnect using its existing session token.
 - **Online connection doesn't stay open:** Choose a Node host supporting Server-Sent Events and long-lived HTTP; review reverse-proxy buffering/timeouts.
 
-## Solo Practice mode (new)
-From the main menu, choose **Practice**. Select Easy, Medium, Hard, or Mixed and click **Start Practice**. Type each shown word and press Enter. The challenge lasts **60 seconds** and measures correct words, mistakes, accuracy, WPM, score, and longest combo. Correct words build a combo and earn points; wrong words reset the combo. Use **Practice Again** to restart or **Back to Menu** to return to multiplayer.
+## Solo Practice mode
+From the main menu, choose **Practice**. Select Easy, Medium, Hard, or Mixed and click **Start Practice**. After the countdown, type each shown word; it casts automatically when complete. The challenge lasts **60 seconds** and measures correct words, mistakes, accuracy, WPM, score, and longest combo. Words without wrong keys build a combo and earn bonus points. Rejected keys reset the combo; finishing that word earns base points only. Accuracy counts rejected keys even though they never appear in the box. Use **Practice Again** to restart or **Back to Menu** to return to multiplayer.
 
 Practice is local to the browser and does not need another player or communicate with the match server. The existing Quick Match and Private Room modes are unchanged.
 
@@ -96,3 +102,6 @@ Practice is local to the browser and does not need another player or communicate
 6. Use a **stable local network as backup** for the instructor demo. Online hosting is not set up or guaranteed by this ZIP.
 
 **Known limitations:** The words are selected from a mixed tier pool rather than dynamically matching players' skill, internet latency still affects perceived responsiveness, disconnect grace is 30 seconds, and there is no persistent online leaderboard or database. This is a playable school prototype, not a production game.
+
+## Automatic typing update
+The current controls apply to both Practice and multiplayer. Practice personal best starts fresh for these rules; the previous score is retained separately in browser storage. Online input reports carry a match ID and unique word ID so duplicates and late replies cannot cast twice or reset a later word. Refresh both players' pages after deployment to load matching controls.

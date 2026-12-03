@@ -39,7 +39,6 @@
     for(const [cls,value] of [['done',full.slice(0,prefix)],['next',full.slice(prefix,prefix+1)],['rest',full.slice(prefix+1)]]){
       const span=document.createElement('span');span.className=cls;span.textContent=value;target.append(span);
     }
-    if(typed && prefix<typed.length){ $('practiceFeedback').textContent='Check the spelling before Enter.'; $('practiceFeedback').className='feedback bad'; }
   }
   function stats() {
     $('practiceScore').textContent=String(session.score);
@@ -48,16 +47,17 @@
   function finish() {
     if(!session || !session.running)return;
     session.running=false;session.phase='finished';
-    stopTimer();$('practiceInput').disabled=true;
+    stopTimer();$('practiceInput').disabled=true;typing.reset();
     $('practicePlayArea').hidden=true;$('practiceSummary').hidden=false;
-    const total=session.correct+session.wrong;
-    $('practiceAccuracy').textContent=(total?Math.round(session.correct/total*100):0)+'%';
+    const total=session.acceptedKeys+session.wrong;
+    const accuracy=total?Math.round(session.acceptedKeys/total*100):0;
+    $('practiceAccuracy').textContent=accuracy+'%';
     $('practiceWpm').textContent=String(Math.round((session.letters/5)/(LIMIT_MS/60_000)));
     $('practiceLongest').textContent='×'+session.longest;
-    $('practiceTotal').textContent=`${session.correct} correct words · ${session.wrong} mistakes · ${session.score} points`;
-    const accuracy=total?Math.round(session.correct/total*100):0;
+    $('practiceTotal').textContent=`${session.correct} words completed · ${session.wrong} wrong keys · ${session.score} points`;
     $('practiceAchievement').textContent=SpellFX.achievement(session.correct,session.longest,accuracy);
-    const key='spellclash-practice-best';const best=Number(localStorage.getItem(key)||0);
+    // Scores under the new accuracy rules are kept separate from the old Enter-to-cast scores.
+    const key='spellclash-practice-best-v2';const best=Number(localStorage.getItem(key)||0);
     if(session.score>best){localStorage.setItem(key,String(session.score));$('practiceBest').textContent='🏅 NEW PERSONAL BEST! '+session.score+' points';SpellFX.play('victory');}
     else {$('practiceBest').textContent='Personal best: '+best+' points';SpellFX.play('start');}
     $('ratePracticeButton').hidden=false;
@@ -76,8 +76,8 @@
     countdownStyle(false);
     round.phase='playing';round.running=true;round.started=performance.now();
     round.word=pickWord();SpellFX.play('start');
-    $('practiceInput').disabled=false;$('practiceInput').value='';
-    $('practiceFeedback').textContent='Type the word and press Enter.';
+    $('practiceInput').disabled=false;typing.reset();
+    $('practiceFeedback').textContent='Complete the word to cast. Wrong keys break your combo.';
     $('practiceFeedback').className='feedback';$('practiceStart').textContent='Restart Practice';
     $('practiceTime').textContent='60s';stats();drawWord();$('practiceInput').focus();
     tick=setInterval(()=>{if(session===round)updateClock();},100);
@@ -96,9 +96,9 @@
   function start() {
     if(!$('practice').classList.contains('active') || session?.phase==='countdown')return;
     stopTimer();
-    const round=session={phase:'countdown',running:false,countdownEnds:performance.now()+COUNTDOWN_MS,started:null,score:0,combo:0,longest:0,correct:0,wrong:0,letters:0,recent:[]};
+    const round=session={phase:'countdown',running:false,countdownEnds:performance.now()+COUNTDOWN_MS,started:null,score:0,combo:0,longest:0,correct:0,wrong:0,letters:0,acceptedKeys:0,wordAccepted:0,wordMistakes:0,recent:[]};
     $('practiceSummary').hidden=true;$('practicePlayArea').hidden=false;
-    $('practiceInput').disabled=true;$('practiceInput').value='';
+    $('practiceInput').disabled=true;typing.reset();
     $('practiceTier').textContent='GET READY · SOLO PRACTICE';
     $('practiceFeedback').textContent='Your 60-second round starts after GO!';
     $('practiceFeedback').className='feedback';$('practiceStart').textContent='Get ready…';
@@ -108,7 +108,7 @@
   }
   function resetPractice() {
     stopTimer();if(session){session.running=false;session.phase='cancelled';}
-    session=null;$('practiceInput').disabled=true;
+    session=null;$('practiceInput').disabled=true;typing.reset();
     $('practicePlayArea').hidden=false;$('practiceSummary').hidden=true;
     countdownStyle(false);
     $('practiceInput').value='';$('practiceStart').textContent='Start Practice';
@@ -131,22 +131,59 @@
   $('practiceAgain').addEventListener('click',start);
   $('practiceExit').addEventListener('click',leave);
   $('practiceSummaryExit').addEventListener('click',leave);
-  $('practiceInput').addEventListener('input',()=>{if(session?.running)drawWord();});
-  $('practiceInput').addEventListener('keydown',e=>{
-    if(e.key!=='Enter'||!session?.running)return;
-    e.preventDefault();updateClock();if(!session?.running)return;
-    const answer=$('practiceInput').value.trim().toLowerCase();
-    if(!answer)return;
-    if(answer===session.word.name){
-      session.correct++;session.combo++;session.longest=Math.max(session.combo,session.longest);
-      session.letters+=answer.length;session.score+=session.word.tier*10+Math.min(session.combo-1,6)*2;
-      SpellFX.play('cast');if([3,5,10,15].includes(session.combo))toast('⚡ '+session.combo+' COMBO!');
-      $('practiceFeedback').textContent='Correct! Spell cast!';$('practiceFeedback').className='feedback good';
-    } else {
-      session.wrong++;session.combo=0;SpellFX.play('miss');
-      $('practiceFeedback').textContent='Miss! Combo reset.';$('practiceFeedback').className='feedback bad';
+  function recordTyping(report) {
+    // Reports are cumulative for this word, so an error callback followed by a
+    // progress callback cannot count the same key twice.
+    const accepted=Math.max(session.wordAccepted,report.acceptedKeys||0);
+    const mistakes=Math.max(session.wordMistakes,report.mistakes||0);
+    const acceptedDelta=accepted-session.wordAccepted;
+    session.acceptedKeys+=acceptedDelta;
+    session.wrong+=mistakes-session.wordMistakes;
+    session.wordAccepted=accepted;
+    session.wordMistakes=mistakes;
+    return acceptedDelta;
+  }
+  const typing=SpellTyping.attach($('practiceInput'),{
+    getWord:()=>session?.word?.name||'',
+    isActive:()=>{
+      if(session?.running)updateClock();
+      return Boolean(session?.running && $('practice').classList.contains('active'));
+    },
+    onError:report=>{
+      if(!session?.running)return;
+      const hadCombo=session.combo>0;
+      recordTyping(report);session.combo=0;
+      if(report.announce)SpellFX.play('miss');
+      $('practiceFeedback').textContent=hadCombo?'Wrong key — combo broken. Keep typing.':'Wrong key — try again.';
+      $('practiceFeedback').className='feedback bad';stats();
+    },
+    onProgress:report=>{
+      if(!session?.running)return;
+      const acceptedDelta=recordTyping(report);
+      if(acceptedDelta>0){
+        $('practiceFeedback').textContent=session.wordMistakes?'Keep typing. This word will cast without a combo bonus.':'Keep typing — your spell casts automatically.';
+        $('practiceFeedback').className='feedback';
+      }
+      drawWord();
+    },
+    onComplete:report=>{
+      if(!session?.running)return;
+      updateClock();if(!session?.running)return;
+      if(report.typed!==session.word.name)return;
+      recordTyping(report);
+      const clean=session.wordMistakes===0;
+      session.correct++;
+      session.combo=clean?session.combo+1:0;
+      session.longest=Math.max(session.longest,session.combo);
+      session.letters+=session.word.name.length;
+      session.score+=session.word.tier*10+(clean?Math.min(session.combo-1,6)*2:0);
+      SpellFX.play('cast');
+      if(clean && [3,5,10,15].includes(session.combo))toast('⚡ '+session.combo+' COMBO!');
+      $('practiceFeedback').textContent=clean?'Spell cast! Keep your clean streak going.':'Spell cast! Complete the next word without a mistake to start a combo.';
+      $('practiceFeedback').className='feedback good';
+      session.word=pickWord();session.wordAccepted=0;session.wordMistakes=0;
+      typing.reset();stats();drawWord();
     }
-    session.word=pickWord();$('practiceInput').value='';stats();drawWord();
   });
   // Menu snapshots must not interrupt practice; stop local timers if a live match takes over.
   const nativeUpdate=update;
