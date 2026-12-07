@@ -104,11 +104,50 @@ function startMatchClock(state) {
   tick();
   matchClockInterval=setInterval(tick,200);
 }
+
+/* One-shot, purely visual finale; results and rematch controls remain interactive. */
+let endingTimer=null;
+function clearEndingEffect(){
+  clearTimeout(endingTimer);endingTimer=null;
+  const effect=$('endingEffect');
+  for(const theme of ['ending-win','ending-loss','ending-draw','is-playing'])effect.classList.remove(theme);
+  $('endingParticles').replaceChildren();
+}
+function showEndingEffect(state,won,draw){
+  clearEndingEffect();
+  const theme=draw?'draw':won?'win':'loss';
+  const effect=$('endingEffect');
+  effect.classList.add('ending-'+theme);
+  $('endingCause').textContent=state.finishReason==='time'?"TIME'S UP"
+    :state.finishReason==='hp'?'FINAL BLOW'
+    :state.finishReason==='disconnect'?'OPPONENT DISCONNECTED':'DUEL COMPLETE';
+  $('endingVerdict').textContent=draw?'DRAW':won?'VICTORY':'DEFEAT';
+  const burst=$('endingParticles');
+  for(let i=0;i<26;i++){
+    const particle=document.createElement('span');
+    particle.className='ending-particle';
+    const degrees=Math.round(i*137.5);
+    const distance=100+(i*43)%125;
+    const delay=((i*7)%13)/100;
+    particle.style.cssText='--angle:'+degrees+'deg;--distance:'+distance+'px;--delay:'+delay+'s';
+    burst.append(particle);
+  }
+  // Restart the animation without delaying the actual result screen.
+  void effect.offsetWidth;
+  effect.classList.add('is-playing');
+  endingTimer=setTimeout(()=>{
+    effect.classList.remove('is-playing');
+    burst.replaceChildren();
+    endingTimer=null;
+  },1950);
+}
+
 function update(state) {
   // A POST response and a streamed snapshot can arrive in either order.
   if(state.matchId && state.matchId===current?.matchId && state.revision<current.revision)return;
   const previous=current;current=state;
   if(state.status!=='waiting')stopMatchmakingClock();
+  if(state.status!=='finished')clearEndingEffect();
   if(state.status!=='playing')stopMatchClock();
   if(state.status!=='playing')stopBattleTyping();
   if(state.status==='menu') {clearInterval(countdownTimer);display('menu');if(previous?.status==='playing'||previous?.status==='waiting'||previous?.status==='countdown')toast('Returned to the main menu.');return;}
@@ -174,6 +213,9 @@ function update(state) {
     $('resultWizard').classList.toggle('wizard-opponent',!won&&!draw);
     $('resultWizard').classList.toggle('wizard-player',won||draw);
     $('resultWizard').classList.toggle('result-loser',!won&&!draw);
+    $('resultWizard').classList.toggle('result-draw',draw);
+    for(const theme of ['result-win','result-loss','result-tie'])$('results').classList.remove(theme);
+    $('results').classList.add(draw?'result-tie':won?'result-win':'result-loss');
     if(finishedMatch!==state.matchId && won)wizardMotion('resultWizard','wizard-victory',1300);
     $('resultTitle').textContent=draw?'Draw!':won?'Victory!':'Defeat';
     $('resultTitle').style.color=draw?'var(--arcane2)':won?'var(--hp)':'var(--low)';
@@ -189,7 +231,11 @@ function update(state) {
     $('resultAchievement').textContent=SpellFX.achievement(s.correct,s.longest,accuracy);
     $('rematchButton').disabled=state.rematchReady;
     $('rematchNote').textContent=state.rematchReady?'Waiting for your opponent to accept the rematch…':'Both players must choose Rematch to restart.';
-    if(finishedMatch!==state.matchId){finishedMatch=state.matchId;SpellFX.play(draw?'start':won?'victory':'defeat');}
+    if(finishedMatch!==state.matchId){
+      finishedMatch=state.matchId;
+      showEndingEffect(state,won,draw);
+      SpellFX.play(draw?'draw':won?'victory':'defeat');
+    }
   }
 }
 function keyAccuracy(stats) {

@@ -20,6 +20,7 @@ const SpellFX = (() => {
     if(kind==='victory'){[392,494,587,784].forEach((f,i)=>note(f,.28,'triangle',.06,i*.14));}
     if(kind==='defeat'){[392,329,261].forEach((f,i)=>note(f,.33,'sine',.04,i*.14));}
     if(kind==='start'){note(420,.11,'triangle',.045);note(630,.17,'triangle',.05,.1);}
+    if(kind==='draw'){note(370,.2,'sine',.045);note(440,.2,'triangle',.045,.1);note(370,.28,'sine',.035,.25);}
   }
   function burst(kind='cast',label='') {
     const stage=document.getElementById('wordStage');const layer=document.getElementById('fxLayer');

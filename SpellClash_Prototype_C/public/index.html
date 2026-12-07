@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpellClash — Two-Player Prototype</title>
-<link rel="stylesheet" href="styles.css?v=duel-clock-5">
+<link rel="stylesheet" href="styles.css?v=duel-finale-6">
 </head>
 <body>
 <svg class="wizard-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -211,7 +211,14 @@
       <div class="typed-line"><input id="wordInput" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word — spells cast automatically" aria-label="Type the shown word" aria-describedby="battleFeedback" autocorrect="off"></div><div class="cast-details"><div class="dmg-float" id="damagePreview">3 damage + combo bonus</div><div id="battleFeedback" class="feedback">Complete the word to cast. Wrong keys break your combo.</div></div></div>
     <div class="battle-footer"><div><span id="correctCount">0</span> spells cast &nbsp; • &nbsp; <span id="wrongCount">0</span> wrong keys</div><button class="textbtn" id="leaveBattle">Leave match</button></div>
   </section>
-  <section id="results" class="screen"><div class="results"><div class="result-tag">MATCH COMPLETE</div><div id="resultWizard" class="wizard result-wizard wizard-player" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-back-arm-part" href="#wizard-back-arm-shape"></use><g class="wizard-head-group"><use class="wizard-head-part" href="#wizard-head-shape"></use><g class="wizard-face">
+  <section id="results" class="screen">
+    <div id="endingEffect" class="ending-effect" aria-hidden="true">
+      <div class="ending-flash"></div>
+      <div class="ending-rune"></div>
+      <div id="endingParticles" class="ending-particles"></div>
+      <div class="ending-reveal"><span id="endingCause" class="ending-cause">FINAL SPELL</span><strong id="endingVerdict" class="ending-verdict">VICTORY</strong></div>
+    </div>
+    <div class="results"><div class="result-tag">MATCH COMPLETE</div><div id="resultWizard" class="wizard result-wizard wizard-player" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-back-arm-part" href="#wizard-back-arm-shape"></use><g class="wizard-head-group"><use class="wizard-head-part" href="#wizard-head-shape"></use><g class="wizard-face">
   <g class="expression expression-idle">
     <path d="M42 41Q47 38 52 41M60 41Q65 38 70 41" stroke="#66445f" stroke-width="2" fill="none" stroke-linecap="round"/>
     <g class="wizard-open-eyes"><ellipse cx="48" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><ellipse cx="64" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><g class="wizard-pupils"><circle cx="49" cy="46" r="1" fill="#fff"/><circle cx="65" cy="46" r="1" fill="#fff"/></g></g>
@@ -255,6 +262,6 @@
   <dialog id="guideDialog" class="modal"><h2>✦ Your first duel</h2><p><strong>1.</strong> Type the highlighted letters in order. Finishing the word casts a spell automatically.</p><p><strong>2.</strong> A wrong key stays out of the box. A short shake and red flash show the mistake, and your combo resets.</p><p><strong>3.</strong> Finish that word for normal damage. Your next word without a wrong key starts a new combo.</p><p><strong>4.</strong> Backspace and Delete are disabled during typing. Your correct letters stay in place.</p><p><strong>5.</strong> Reduce your opponent's HP to zero to win. Try Practice first, or invite a friend with a Private Room code.</p><button class="btn primary" id="closeGuide">Let's play!</button></dialog>
   <dialog id="reviewDialog" class="modal"><h2>⭐ Tester feedback</h2><p>Your feedback helps improve SpellClash. No account needed.</p><label>How fun was your session? <select id="funRating"><option value="5">5 — Super fun</option><option value="4">4 — Fun</option><option value="3">3 — Okay</option><option value="2">2 — Needs work</option><option value="1">1 — Not fun yet</option></select></label><label>How clear were the controls? <select id="clarityRating"><option value="5">5 — Very clear</option><option value="4">4 — Clear</option><option value="3">3 — Average</option><option value="2">2 — Confusing</option><option value="1">1 — Very confusing</option></select></label><label>What should we improve? <textarea id="testerComment" rows="3" maxlength="700" placeholder="Spell effects, word difficulty, connection, fairness..."></textarea></label><p class="hint">Feedback downloads as a text file on this computer. Give it to the team afterward.</p><div class="modal-actions"><button class="btn primary" id="saveReview">Save feedback</button><button class="btn" id="closeReview">Close</button></div></dialog>
 </main>
-<script src="effects.js" defer></script><script src="typing.js?v=wrong-key-2" defer></script><script src="app.js?v=duel-clock-5" defer></script>
+<script src="effects.js" defer></script><script src="typing.js?v=wrong-key-2" defer></script><script src="app.js?v=duel-finale-6" defer></script>
 <script src="practice.js?v=wrong-key-2" defer></script>
 </body></html>

@@ -390,3 +390,41 @@
 #battle .battle-heading{margin-bottom:10px}
 #battle .battle-heading p{margin-top:4px}
 @media(max-width:650px){.battle-clock{margin:8px auto 5px;padding:6px 12px;gap:8px;min-width:155px}.battle-clock-time{font-size:27px}.battle-clock-label{font-size:10px}}
+
+/* Magical duel finale: brief, non-blocking result reveal for a KO, timeout or draw. */
+#results{position:relative;isolation:isolate;overflow:hidden}
+#results .results{position:relative;z-index:1}
+.ending-effect{position:absolute;inset:0;z-index:4;pointer-events:none;visibility:hidden;opacity:0;--ending-accent:#ffe4a6;--ending-secondary:#83eec6;--ending-glow:#ac79ff}
+.ending-effect.is-playing{visibility:visible;opacity:1}
+.ending-effect.ending-loss{--ending-accent:#ff9db0;--ending-secondary:#ec71a1;--ending-glow:#bc5bf8}
+.ending-effect.ending-draw{--ending-accent:#ddd4ff;--ending-secondary:#81e2ff;--ending-glow:#708dff}
+.ending-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--ending-accent),transparent 40%) 0%,color-mix(in srgb,var(--ending-glow),transparent 60%) 30%,#0b0722cb 75%);mix-blend-mode:screen}
+.ending-effect.is-playing .ending-flash{animation:ending-flash .9s ease-out both}
+.ending-rune{position:absolute;left:50%;top:44%;width:min(70vw,390px);height:min(70vw,390px);border:3px solid var(--ending-accent);border-radius:50%;box-shadow:0 0 35px var(--ending-glow),inset 0 0 28px var(--ending-glow);opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-30deg)}
+.ending-rune::before,.ending-rune::after{content:"";position:absolute;border-radius:50%;inset:13px;border:2px dashed var(--ending-secondary)}
+.ending-rune::after{inset:34px;border:2px dotted var(--ending-accent)}
+.ending-effect.is-playing .ending-rune{animation:ending-ring 1.28s cubic-bezier(.18,.58,.26,1) both}
+.ending-particles{position:absolute;inset:0;overflow:hidden}
+.ending-particle{position:absolute;top:43%;left:50%;width:7px;height:18px;border-radius:4px;background:var(--ending-accent);box-shadow:0 0 12px var(--ending-glow);opacity:0;transform-origin:50% 50%}
+.ending-particle:nth-child(3n){width:6px;height:6px;border-radius:50%;background:var(--ending-secondary)}
+.ending-particle:nth-child(4n){width:12px;height:4px;border-radius:2px;background:var(--ending-glow)}
+.ending-effect.is-playing .ending-particle{animation:ending-particle-fly 1.4s ease-out var(--delay) both}
+.ending-reveal{position:absolute;top:43%;left:10px;right:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transform:translateY(-50%) scale(.65)}
+.ending-cause{color:var(--ending-secondary);font:800 14px/1.2 'Courier New',monospace;letter-spacing:.28em;text-shadow:0 0 12px var(--ending-glow)}
+.ending-verdict{font:900 clamp(40px,9vw,78px)/1 Georgia,serif;letter-spacing:.035em;color:var(--ending-accent);text-shadow:0 0 14px var(--ending-glow),0 4px 0 #1b102c}
+.ending-effect.is-playing .ending-reveal{animation:ending-banner 1.85s cubic-bezier(.16,.75,.25,1) both}
+#results.result-win .result-title{text-shadow:0 0 22px #69e4a56e}
+#results.result-loss .result-title{text-shadow:0 0 20px #ff719060}
+#results.result-tie .result-title{text-shadow:0 0 22px #9e88ff80}
+#results .result-wizard{isolation:isolate}
+#results.result-win .result-wizard::before,#results.result-tie .result-wizard::before{content:"";position:absolute;width:145px;height:35px;bottom:7px;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#7ff5b25e,transparent 70%);filter:blur(12px);z-index:-1}
+#results.result-tie .result-wizard::before{background:radial-gradient(ellipse,#ab98ff71,transparent 70%)}
+.result-wizard.result-draw .expression-happy{opacity:0}
+.result-wizard.result-draw .expression-idle{opacity:1}
+.result-wizard.result-draw .wizard-figure{animation:wizard-breathe 3s ease-in-out infinite}
+@keyframes ending-flash{0%{opacity:0}12%{opacity:.98}37%{opacity:.55}100%{opacity:0}}
+@keyframes ending-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-30deg)}24%{opacity:1}75%{opacity:.7}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65) rotate(75deg)}}
+@keyframes ending-particle-fly{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateX(0px) scale(.3)}18%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateX(var(--distance)) rotate(250deg) scale(.5)}}
+@keyframes ending-banner{0%{opacity:0;transform:translateY(-50%) scale(.56);filter:blur(10px)}15%{opacity:1;transform:translateY(-50%) scale(1.12);filter:blur(0)}24%,66%{opacity:1;transform:translateY(-50%) scale(1);filter:blur(0)}100%{opacity:0;transform:translateY(-66%) scale(1.05);filter:blur(4px)}}
+@media(max-width:650px){.ending-cause{font-size:11px;letter-spacing:.16em}.ending-verdict{font-size:clamp(38px,10vw,58px)}.ending-rune{width:min(78vw,300px);height:min(78vw,300px)}}
+@media(prefers-reduced-motion:reduce){.ending-effect{display:none!important}.result-wizard.result-draw .wizard-figure{animation:none!important}}

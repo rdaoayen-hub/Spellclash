@@ -348,3 +348,51 @@ test('Match timer survives refreshed playing state and resets to 3:00 on rematch
   h.update(snapshot({status:'playing',revision:13,endsAt:246000,serverNow:66000}));
   assert.equal(h.element('matchTime').textContent,'03:00');
 });
+
+test('End sequence reacts to a knockout and runs only once per finished match',async()=>{
+  const h=await harness();
+  h.update(snapshot({status:'finished',revision:11,word:null,typing:null,winner:'player-1',finishReason:'hp',finished:5000}));
+  assert.equal(h.element('endingCause').textContent,'FINAL BLOW');
+  assert.equal(h.element('endingVerdict').textContent,'VICTORY');
+  assert.equal(h.element('endingEffect').classList.contains('ending-win'),true);
+  assert.equal(h.element('endingEffect').classList.contains('is-playing'),true);
+  assert.equal(h.element('endingParticles').children.length,26);
+  assert.equal(h.element('results').classList.contains('result-win'),true);
+  await h.advance(1000);
+  h.update(snapshot({status:'finished',revision:12,word:null,typing:null,winner:'player-1',finishReason:'hp',finished:5000,rematchReady:true}));
+  await h.advance(1000);
+  assert.equal(h.element('endingEffect').classList.contains('is-playing'),false);
+  assert.equal(h.element('endingParticles').children.length,0);
+  assert.equal(h.element('rematchButton').disabled,true);
+});
+
+test('Timeout draw and a defeat show distinct finale effects and sounds',async()=>{
+  const h=await harness();
+  h.update(snapshot({status:'finished',revision:11,word:null,typing:null,winner:null,finishReason:'time',finished:181000,hp:74,opponent:{hp:74}}));
+  assert.equal(h.element('endingCause').textContent,"TIME'S UP");
+  assert.equal(h.element('endingVerdict').textContent,'DRAW');
+  assert.equal(h.element('endingEffect').classList.contains('ending-draw'),true);
+  assert.equal(h.element('resultWizard').classList.contains('result-draw'),true);
+  assert.equal(h.effects.at(-1),'draw');
+  h.update(snapshot({status:'countdown',revision:12,word:null,typing:null,startsAt:200000,serverNow:197000}));
+  assert.equal(h.element('endingEffect').classList.contains('is-playing'),false);
+  assert.equal(h.element('endingParticles').children.length,0);
+  h.update(snapshot({status:'playing',revision:13,word:{name:'magic'},typing:{wordId:'word-2',typed:''},endsAt:380000,serverNow:200000}));
+  h.update(snapshot({status:'finished',revision:14,word:null,typing:null,winner:'rival',finishReason:'hp',finished:250000}));
+  assert.equal(h.element('endingCause').textContent,'FINAL BLOW');
+  assert.equal(h.element('endingVerdict').textContent,'DEFEAT');
+  assert.equal(h.element('endingEffect').classList.contains('ending-loss'),true);
+  assert.equal(h.element('results').classList.contains('result-loss'),true);
+  assert.equal(h.effects.at(-1),'defeat');
+  h.update(snapshot({status:'menu',matchId:null,revision:0,word:null,typing:null}));
+  assert.equal(h.element('endingEffect').classList.contains('is-playing'),false);
+  assert.equal(h.element('endingParticles').children.length,0);
+});
+
+test('End effect is a decorative and accessibility-safe layer',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
+  const css=fs.readFileSync(path.join(__dirname,'../public/styles.css'),'utf8');
+  assert.match(html,/id="endingEffect" class="ending-effect" aria-hidden="true"/);
+  assert.match(css,/\.ending-effect\{[^}]*pointer-events:none/);
+  assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.ending-effect\{display:none!important\}/);
+});
