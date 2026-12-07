@@ -4,6 +4,7 @@ let current = null, stream = null, pending = false, finishedMatch = null, countd
 let activeWordId = null, typingEpoch = 0, pendingTyping = null;
 let typingInFlight = false, typingRetry = null, typingLocked = false;
 let matchmakingInterval = null, matchmakingSession = null;
+let matchClockInterval = null, matchClockSession = null;
 const storageKey = 'spellclash-prototype-id';
 const display = screen => {for(const section of document.querySelectorAll('.screen')) section.classList.toggle('active',section.id===screen);};
 function toast(message) { const el=$('toast'); el.textContent=message;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),3500); }
@@ -78,11 +79,37 @@ function startMatchmakingClock(state) {
   tick();
   matchmakingInterval=setInterval(tick,250);
 }
+function stopMatchClock() {
+  if(matchClockInterval!==null)clearInterval(matchClockInterval);
+  matchClockInterval=null;matchClockSession=null;
+  $('battleClock').classList.remove('is-urgent');
+}
+function startMatchClock(state) {
+  const deadline=Number(state.endsAt),serverTime=Number(state.serverNow);
+  if(!Number.isFinite(deadline)||deadline<=0||!Number.isFinite(serverTime)||serverTime<=0){
+    stopMatchClock();$('matchTime').textContent='03:00';return;
+  }
+  const session=[state.matchId,deadline].join(':');
+  if(matchClockSession===session&&matchClockInterval!==null)return;
+  stopMatchClock();
+  matchClockSession=session;
+  const remainingAtReceipt=Math.max(0,deadline-serverTime);
+  const receivedAt=performance.now();
+  const tick=()=>{
+    const remaining=Math.max(0,remainingAtReceipt-(performance.now()-receivedAt));
+    const seconds=Math.ceil(remaining/1000);
+    $('matchTime').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    $('battleClock').classList.toggle('is-urgent',seconds<=30);
+  };
+  tick();
+  matchClockInterval=setInterval(tick,200);
+}
 function update(state) {
   // A POST response and a streamed snapshot can arrive in either order.
   if(state.matchId && state.matchId===current?.matchId && state.revision<current.revision)return;
   const previous=current;current=state;
   if(state.status!=='waiting')stopMatchmakingClock();
+  if(state.status!=='playing')stopMatchClock();
   if(state.status!=='playing')stopBattleTyping();
   if(state.status==='menu') {clearInterval(countdownTimer);display('menu');if(previous?.status==='playing'||previous?.status==='waiting'||previous?.status==='countdown')toast('Returned to the main menu.');return;}
   if(state.status==='waiting') {
@@ -111,6 +138,7 @@ function update(state) {
   }
   if(state.status==='playing') {
     clearInterval(countdownTimer);countdownTimer=null;
+    startMatchClock(state);
     if(previous?.status==='countdown'){SpellFX.play('start');toast('⚔ Duel begins! Cast your spells!');}
     if(previous?.status==='playing' && previous.opponent?.hp > state.opponent?.hp) {
       const amount=previous.opponent.hp-state.opponent.hp;
@@ -141,24 +169,27 @@ function update(state) {
   if(state.status==='finished') {
     clearInterval(countdownTimer);countdownTimer=null;
     display('results');
+    const draw=state.winner===null;
     const won=state.winner===state.id;
-    $('resultWizard').classList.toggle('wizard-opponent',!won);
-    $('resultWizard').classList.toggle('wizard-player',won);
-    $('resultWizard').classList.toggle('result-loser',!won);
+    $('resultWizard').classList.toggle('wizard-opponent',!won&&!draw);
+    $('resultWizard').classList.toggle('wizard-player',won||draw);
+    $('resultWizard').classList.toggle('result-loser',!won&&!draw);
     if(finishedMatch!==state.matchId && won)wizardMotion('resultWizard','wizard-victory',1300);
-    $('resultTitle').textContent=won?'Victory!':'Defeat';
-    $('resultTitle').style.color=won?'var(--hp)':'var(--low)';
+    $('resultTitle').textContent=draw?'Draw!':won?'Victory!':'Defeat';
+    $('resultTitle').style.color=draw?'var(--arcane2)':won?'var(--hp)':'var(--low)';
     const s=state.stats;
     $('accuracy').textContent=keyAccuracy(s)+'%';
     $('longest').textContent='×'+s.longest;
     const minutes=Math.max(1/60,((state.finished||Date.now())-(s.started||Date.now()))/60000);
     $('wpm').textContent=Math.round((s.letters/5)/minutes);
-    $('resultNote').textContent='Opponent: '+(state.opponent?.name||'Player');
+    $('resultNote').textContent=state.finishReason==='time'
+      ?'Time is up! You: '+state.hp+' HP · Opponent: '+(state.opponent?.hp??0)+' HP. '+(draw?'Equal health — draw.':'Higher health wins.')
+      :'Opponent: '+(state.opponent?.name||'Player');
     const accuracy=keyAccuracy(s);
     $('resultAchievement').textContent=SpellFX.achievement(s.correct,s.longest,accuracy);
     $('rematchButton').disabled=state.rematchReady;
     $('rematchNote').textContent=state.rematchReady?'Waiting for your opponent to accept the rematch…':'Both players must choose Rematch to restart.';
-    if(finishedMatch!==state.matchId){finishedMatch=state.matchId;SpellFX.play(won?'victory':'defeat');}
+    if(finishedMatch!==state.matchId){finishedMatch=state.matchId;SpellFX.play(draw?'start':won?'victory':'defeat');}
   }
 }
 function keyAccuracy(stats) {

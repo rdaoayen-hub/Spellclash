@@ -380,3 +380,13 @@
 .matchmaking-clock-hint{font:11px/1.4 'Courier New',monospace;color:var(--dim)}
 #room .section-heading{margin-bottom:20px}
 @media(max-width:650px){.matchmaking-clock{margin:0 auto 16px;padding:13px 12px}.matchmaking-time{font-size:42px}}
+
+/* Server-authoritative 3-minute duel clock. */
+.battle-clock{display:flex;align-items:center;justify-content:center;gap:12px;margin:9px auto 6px;padding:7px 18px;width:max-content;min-width:185px;border:1px solid #9273ed;border-radius:11px;background:linear-gradient(120deg,#28204d,#1a1235);box-shadow:0 0 17px #8b6bff25}
+.battle-clock-label{font:700 11px/1.2 'Courier New',monospace;letter-spacing:.09em;color:#dfd1ff}
+.battle-clock-time{font:700 32px/1 'Courier New',monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 12px #a786ff88}
+.battle-clock.is-urgent{border-color:#ff6b7e;background:#451928;box-shadow:0 0 19px #ff517954}
+.battle-clock.is-urgent .battle-clock-label,.battle-clock.is-urgent .battle-clock-time{color:#ffe0e5;text-shadow:0 0 12px #ff5c7a92}
+#battle .battle-heading{margin-bottom:10px}
+#battle .battle-heading p{margin-top:4px}
+@media(max-width:650px){.battle-clock{margin:8px auto 5px;padding:6px 12px;gap:8px;min-width:155px}.battle-clock-time{font-size:27px}.battle-clock-label{font-size:10px}}

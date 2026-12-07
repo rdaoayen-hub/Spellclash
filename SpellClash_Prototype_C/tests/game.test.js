@@ -35,7 +35,7 @@ before(async()=>{
   base='http://127.0.0.1:'+server.address().port;
 });
 afterEach(()=>{
-  for(const game of matches.values())clearTimeout(game.countdownTimer);
+  for(const game of matches.values()){clearTimeout(game.countdownTimer);clearTimeout(game.matchTimer);}
   for(const player of players.values())clearTimeout(player.disconnectTimer);
   players.clear();matches.clear();
 });
@@ -316,4 +316,54 @@ test('Private room wait has a stable timestamp across state requests',async()=>{
   assert.equal(joined.status,'countdown');
   assert.equal((await state(host.id)).waitingSince,null);
   assert.equal(joined.waitingSince,null);
+});
+
+test('Actual playing phase starts synchronized 3-minute match clocks for both players',async()=>{
+  const {alice,bob,game}=await pair({startImmediately:false});
+  assert.equal(alice.endsAt,null);
+  assert.equal(bob.endsAt,null);
+  await sleep(3100);
+  const a=await state(alice.id),b=await state(bob.id);
+  assert.equal(a.status,'playing');
+  assert.equal(a.endsAt,b.endsAt);
+  assert.ok(a.endsAt-a.serverNow>176000 && a.endsAt-a.serverNow<=180000);
+  assert.equal(a.finishReason,null);
+  assert.equal(b.finishReason,null);
+  assert.ok(game.matchTimer);
+});
+
+test('Three-minute deadline ends the match without further typing, awarding higher HP',async()=>{
+  const {alice,bob,game}=await pair();
+  game.endsAt=Date.now()-1;
+  game.hp[alice.id]=72;
+  game.hp[bob.id]=59;
+  const ended=await state(alice.id);
+  assert.equal(ended.status,'finished');
+  assert.equal(ended.winner,alice.id);
+  assert.equal(ended.finishReason,'time');
+  assert.equal(ended.finished,game.endsAt);
+  assert.equal((await state(bob.id)).status,'finished');
+  const reportResult=await post('typing',report(bob,bob.word.name));
+  assert.equal(reportResult.code,409);
+  assert.equal((await state(alice.id)).hp,72);
+  assert.equal((await state(bob.id)).hp,59);
+});
+
+test('Equal HP at match deadline is a draw and rematch resets deadline',async()=>{
+  const {alice,bob,game}=await pair();
+  game.endsAt=Date.now()-1;
+  const expiry=await post('typing',report(alice,alice.word.name));
+  assert.equal(expiry.code,409);
+  assert.equal(expiry.body.status,'finished');
+  assert.equal(expiry.body.winner,null);
+  assert.equal(expiry.body.finishReason,'time');
+  assert.equal(expiry.body.hp,100);
+  assert.equal((await state(bob.id)).hp,100);
+  const first=await post('rematch',{id:alice.id});
+  assert.equal(first.body.status,'finished');
+  const second=await post('rematch',{id:bob.id});
+  assert.equal(second.body.status,'countdown');
+  assert.equal(second.body.endsAt,null);
+  assert.equal(second.body.finishReason,null);
+  assert.equal(game.status,'countdown');
 });

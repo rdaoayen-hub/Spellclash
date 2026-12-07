@@ -314,3 +314,37 @@ test('Private room timer uses server wait start, including restoring after refre
   await h.advance(1000);
   assert.equal(h.element('matchmakingTime').textContent,'00:01');
 });
+
+test('3-minute match timer counts down and stops on results',async()=>{
+  const h=await harness();
+  const playing=snapshot({endsAt:181000,serverNow:1000});
+  h.update(playing);
+  assert.equal(h.element('matchTime').textContent,'03:00');
+  await h.advance(1000);
+  assert.equal(h.element('matchTime').textContent,'02:59');
+  h.update({...playing,revision:11,serverNow:2000});
+  await h.advance(151000);
+  assert.equal(h.element('matchTime').textContent,'00:28');
+  assert.equal(h.element('battleClock').classList.contains('is-urgent'),true);
+  h.update(snapshot({status:'finished',revision:12,word:null,typing:null,finishReason:'time',winner:null,finished:181000,hp:70,opponent:{hp:70}}));
+  assert.equal(h.element('resultTitle').textContent,'Draw!');
+  assert.match(h.element('resultNote').textContent,/Equal health — draw/);
+  const left=h.element('matchTime').textContent;
+  await h.advance(5000);
+  assert.equal(h.element('matchTime').textContent,left);
+  assert.equal(h.element('battleClock').classList.contains('is-urgent'),false);
+});
+
+test('Match timer survives refreshed playing state and resets to 3:00 on rematch',async()=>{
+  const h=await harness();
+  h.update(snapshot({endsAt:181000,serverNow:61000}));
+  assert.equal(h.element('matchTime').textContent,'02:00');
+  await h.advance(3000);
+  assert.equal(h.element('matchTime').textContent,'01:57');
+  h.update(snapshot({status:'finished',revision:11,finishReason:'time',winner:'player-1',hp:65,opponent:{hp:45}}));
+  assert.equal(h.element('resultTitle').textContent,'Victory!');
+  assert.match(h.element('resultNote').textContent,/Higher health wins/);
+  h.update(snapshot({status:'countdown',revision:12,startsAt:65000,serverNow:62000}));
+  h.update(snapshot({status:'playing',revision:13,endsAt:246000,serverNow:66000}));
+  assert.equal(h.element('matchTime').textContent,'03:00');
+});

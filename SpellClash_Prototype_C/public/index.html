@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpellClash — Two-Player Prototype</title>
-<link rel="stylesheet" href="styles.css?v=match-timer-4">
+<link rel="stylesheet" href="styles.css?v=duel-clock-5">
 </head>
 <body>
 <svg class="wizard-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -94,7 +94,14 @@
   </section>
   <section id="countdown" class="screen"><div class="countdown-stage"><span class="tier-tag">ARCANE DUEL</span><h2>Prepare your spells</h2><p id="versusNames" class="versus-names">YOU  ⚔  OPPONENT</p><div id="countdownNumber" class="countdown-number">3</div><p class="subtext">Both players start at the same time. Get your fingers ready!</p></div></section>
   <section id="battle" class="screen">
-    <div class="battle-heading"><span class="battle-kicker">LIVE DUEL</span><p>Type words to drain your opponent's health.</p></div>
+    <div class="battle-heading">
+      <span class="battle-kicker">LIVE DUEL</span>
+      <div id="battleClock" class="battle-clock" role="timer" aria-label="Match time remaining">
+        <span class="battle-clock-label">TIME LEFT</span>
+        <strong id="matchTime" class="battle-clock-time">03:00</strong>
+      </div>
+      <p>Type words to drain your opponent's health. Higher HP wins at 0:00.</p>
+    </div>
     <div class="battle-top" aria-label="Player health: you on the left, opponent on the right">
       <div class="hp-card player-card" id="playerHealth">
         <span class="hp-owner" id="youLabel">YOU</span>
@@ -248,6 +255,6 @@
   <dialog id="guideDialog" class="modal"><h2>✦ Your first duel</h2><p><strong>1.</strong> Type the highlighted letters in order. Finishing the word casts a spell automatically.</p><p><strong>2.</strong> A wrong key stays out of the box. A short shake and red flash show the mistake, and your combo resets.</p><p><strong>3.</strong> Finish that word for normal damage. Your next word without a wrong key starts a new combo.</p><p><strong>4.</strong> Backspace and Delete are disabled during typing. Your correct letters stay in place.</p><p><strong>5.</strong> Reduce your opponent's HP to zero to win. Try Practice first, or invite a friend with a Private Room code.</p><button class="btn primary" id="closeGuide">Let's play!</button></dialog>
   <dialog id="reviewDialog" class="modal"><h2>⭐ Tester feedback</h2><p>Your feedback helps improve SpellClash. No account needed.</p><label>How fun was your session? <select id="funRating"><option value="5">5 — Super fun</option><option value="4">4 — Fun</option><option value="3">3 — Okay</option><option value="2">2 — Needs work</option><option value="1">1 — Not fun yet</option></select></label><label>How clear were the controls? <select id="clarityRating"><option value="5">5 — Very clear</option><option value="4">4 — Clear</option><option value="3">3 — Average</option><option value="2">2 — Confusing</option><option value="1">1 — Very confusing</option></select></label><label>What should we improve? <textarea id="testerComment" rows="3" maxlength="700" placeholder="Spell effects, word difficulty, connection, fairness..."></textarea></label><p class="hint">Feedback downloads as a text file on this computer. Give it to the team afterward.</p><div class="modal-actions"><button class="btn primary" id="saveReview">Save feedback</button><button class="btn" id="closeReview">Close</button></div></dialog>
 </main>
-<script src="effects.js" defer></script><script src="typing.js?v=wrong-key-2" defer></script><script src="app.js?v=match-timer-4" defer></script>
+<script src="effects.js" defer></script><script src="typing.js?v=wrong-key-2" defer></script><script src="app.js?v=duel-clock-5" defer></script>
 <script src="practice.js?v=wrong-key-2" defer></script>
 </body></html>
