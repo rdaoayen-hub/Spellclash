@@ -267,3 +267,108 @@
   .wizard.wizard-cast,.wizard.wizard-hit,.wizard.wizard-victory { animation:none!important; }
   .wizard-projectile { display:none!important; }
 }
+
+/* EXPRESSIVE WIZARDS v3: readable faces, articulated arms and reactive poses.
+   These overrides keep every animation outside the typing field. */
+.wizard-arena { height:150px; margin-bottom:4px; }
+.wizard { flex-basis:146px; overflow:visible; }
+.wizard .wizard-figure > svg { width:125px; height:128px; overflow:visible; }
+.wizard .wizard-caption { margin-top:-5px; font-size:11px; }
+.wizard-figure { animation:wizard-breathe 3.0s ease-in-out infinite; }
+.wizard-opponent .wizard-figure {animation-delay:-1.53s;}
+.wizard-robe-part { transform-origin:56px 70px; animation:wizard-coat 3s ease-in-out infinite; }
+.wizard-back-arm-part { transform-origin:34px 72px; animation:wizard-wave 3s ease-in-out infinite; }
+.wizard-front-arm-part { transform-origin:76px 72px; animation:wizard-arm-idle 2.3s ease-in-out infinite; }
+.wizard-staff-part { transform-origin:88px 72px; animation:wizard-wand-idle 2.3s ease-in-out infinite; }
+.wizard-head-group { transform-origin:56px 66px; animation:wizard-head-idle 3s ease-in-out infinite; }
+.wizard-hat-part { transform-origin:56px 35px; animation:wizard-hat-bounce 3s ease-in-out infinite; }
+.wizard-aura { opacity:.28; transform-origin:105px 42px; animation:wizard-aura-pulse 2.3s ease-in-out infinite; pointer-events:none; }
+.wizard-opponent .wizard-back-arm-part,.wizard-opponent .wizard-front-arm-part,.wizard-opponent .wizard-head-group,.wizard-opponent .wizard-hat-part {animation-delay:-1.53s;}
+.wizard-figure,.wizard-robe-part,.wizard-staff-part,.wizard-hat-part,.wizard-head-group,.wizard-front-arm-part,.wizard-back-arm-part,.wizard-aura { transform-box:view-box; }
+.wizard-face .expression {opacity:0; transition:opacity 90ms linear;}
+.wizard-face .expression-idle {opacity:1;}
+.wizard-face .wizard-open-eyes {animation:wizard-eye-open 5.4s steps(1,end) infinite;}
+.wizard-face .wizard-closed-eyes {opacity:0;animation:wizard-eye-closed 5.4s steps(1,end) infinite;}
+.wizard-face .wizard-pupils {animation:wizard-glance 5.4s ease-in-out infinite;}
+.wizard-opponent .wizard-open-eyes,.wizard-opponent .wizard-closed-eyes {animation-delay:-2.5s;}
+.wizard.wizard-charging .expression-idle,.wizard.wizard-proud .expression-idle {opacity:0;}
+.wizard.wizard-charging .expression-focus {opacity:1;}
+.wizard.wizard-proud:not(.wizard-charging) .expression-happy {opacity:1;}
+.wizard.wizard-charging .wizard-front-arm-part,.wizard.wizard-charging .wizard-staff-part {animation-duration:1s;}
+.wizard.wizard-charging .wizard-aura {opacity:.95;animation:wizard-aura-charge .8s ease-in-out infinite;}
+.wizard.wizard-cast .expression,.wizard.wizard-hit .expression {opacity:0;}
+.wizard.wizard-cast .expression-cast {opacity:1;}
+.wizard.wizard-hit .expression-hit {opacity:1;}
+.wizard.wizard-cast {animation:wizard-act-cast .74s cubic-bezier(.25,.68,.25,1) both;}
+.wizard.wizard-hit {animation:wizard-act-hit .65s ease-out .42s both;}
+.wizard.wizard-cast .wizard-figure,.wizard.wizard-hit .wizard-figure {animation-play-state:paused;}
+.wizard.wizard-cast .wizard-front-arm-part {animation:wizard-arm-throw .74s ease-out both;}
+.wizard.wizard-cast .wizard-staff-part {animation:wizard-staff-throw .74s ease-out both;}
+.wizard.wizard-cast .wizard-back-arm-part {animation:wizard-other-arm .74s ease-out both;}
+.wizard.wizard-cast .wizard-head-group {animation:wizard-head-focus .74s ease-out both;}
+.wizard.wizard-cast .wizard-hat-part {animation:wizard-hat-follow .74s ease-out both;}
+.wizard.wizard-cast .wizard-robe-part {animation:wizard-cloak-follow .74s ease-out both;}
+.wizard.wizard-cast .wizard-aura {animation:wizard-aura-charge .32s ease-in-out 2;opacity:1;}
+.wizard.wizard-hit .wizard-front-arm-part {animation:wizard-arm-flinch .65s ease-out .42s both;}
+.wizard.wizard-hit .wizard-back-arm-part {animation:wizard-arm-flinch .65s ease-out .42s both;}
+.wizard.wizard-hit .wizard-head-group {animation:wizard-head-hit .65s ease-out .42s both;}
+.wizard.wizard-hit .wizard-hat-part {animation:wizard-hat-hit-v3 .65s ease-out .42s both;}
+.wizard.wizard-hit .wizard-robe-part {animation:wizard-cloak-hit .65s ease-out .42s both;}
+.wizard.wizard-hit .wizard-aura {opacity:.1;}
+.wizard-projectile {animation:wizard-bolt-out .52s ease-in .20s forwards;}
+.wizard-projectile.incoming {animation-name:wizard-bolt-in;}
+.wizard-emote {position:absolute;top:-4px;right:4px;z-index:6;display:grid;place-items:center;min-width:26px;height:26px;background:#fff8ec;color:#401a4c;border:2px solid #e6c8ff;border-radius:13px;font:900 21px 'Courier New',monospace;opacity:0;transform:translateY(4px) scale(.45);pointer-events:none;box-shadow:0 0 14px #8b6bff75;}
+.wizard-emote::before {content:"!";}
+.wizard.wizard-cast .wizard-emote,.wizard.wizard-hit .wizard-emote,.wizard.wizard-proud:not(.wizard-charging):not(.wizard-cast):not(.wizard-hit) .wizard-emote {animation:wizard-emote-pop .65s ease-out both;}
+.wizard.wizard-cast .wizard-emote::before {content:"✦";}
+.wizard.wizard-proud .wizard-emote::before {content:"★";}
+.wizard.wizard-hit .wizard-emote::before {content:"!";}
+.result-wizard:not(.result-loser) .expression,.result-wizard.result-loser .expression {opacity:0;}
+.result-wizard:not(.result-loser) .expression-happy {opacity:1;}
+.result-wizard.result-loser .expression-sad {opacity:1;}
+.result-wizard.result-loser .wizard-figure {animation:wizard-sad-breathe 3s ease-in-out infinite;}
+.result-wizard:not(.result-loser) .wizard-figure {animation:wizard-happy-idle 1.8s ease-in-out infinite;}
+.result-wizard.wizard-victory {animation:wizard-victory-pose 1.1s ease-in-out 2;}
+.result-wizard .wizard-emote{display:none;}
+@keyframes wizard-breathe {0%,100%{transform:translateY(1px) rotate(-1.5deg) scaleY(1)}50%{transform:translateY(-8px) rotate(1.9deg) scaleY(1.025)}}
+@keyframes wizard-coat {0%,100%{transform:skewX(0)}50%{transform:skewX(-3deg) scaleX(1.03)}}
+@keyframes wizard-wave {0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
+@keyframes wizard-arm-idle {0%,100%{transform:rotate(0deg)}50%{transform:rotate(-7deg)}}
+@keyframes wizard-wand-idle {0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
+@keyframes wizard-head-idle {0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes wizard-hat-bounce {0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(4deg) translateY(-2px)}}
+@keyframes wizard-aura-pulse {0%,100%{opacity:.2;transform:scale(.86) rotate(0)}50%{opacity:.65;transform:scale(1.18) rotate(18deg)}}
+@keyframes wizard-aura-charge {0%,100%{opacity:.65;transform:scale(1) rotate(0)}50%{opacity:1;transform:scale(1.35) rotate(30deg)}}
+@keyframes wizard-eye-open {0%,90%,94%,100%{opacity:1}91%,93%{opacity:0}}
+@keyframes wizard-eye-closed {0%,90%,94%,100%{opacity:0}91%,93%{opacity:1}}
+@keyframes wizard-glance {0%,40%,100%{transform:translateX(0)}60%{transform:translateX(1.2px)}75%{transform:translateX(-1px)}}
+@keyframes wizard-act-cast {0%,100%{transform:translate(0,0) rotate(0) scale(1)}18%{transform:translateX(var(--wizard-windup)) translateY(8px) rotate(var(--wizard-back-tilt)) scale(.92)}38%{transform:translateX(calc(var(--wizard-thrust) * 1.22)) translateY(-14px) rotate(var(--wizard-forward-tilt)) scale(1.11)}60%{transform:translateX(var(--wizard-thrust)) translateY(-6px) rotate(3deg) scale(1.04)}82%{transform:translateX(var(--wizard-windup)) translateY(2px) rotate(-2deg)}}
+@keyframes wizard-arm-throw {0%,100%{transform:rotate(0)}20%{transform:rotate(-42deg)}38%,61%{transform:rotate(35deg)}82%{transform:rotate(-12deg)}}
+@keyframes wizard-staff-throw {0%,100%{transform:rotate(0)}20%{transform:rotate(-48deg)}38%,61%{transform:rotate(38deg)}82%{transform:rotate(-11deg)}}
+@keyframes wizard-other-arm {0%,100%{transform:rotate(0)}22%{transform:rotate(25deg)}44%{transform:rotate(-23deg)}76%{transform:rotate(9deg)}}
+@keyframes wizard-head-focus {0%,100%{transform:rotate(0)}24%{transform:rotate(11deg) translateY(3px)}46%{transform:rotate(-8deg) translateY(-2px)}}
+@keyframes wizard-hat-follow {0%,100%{transform:rotate(0)}25%{transform:rotate(14deg) translateY(4px)}51%{transform:rotate(-12deg) translateY(-5px)}79%{transform:rotate(5deg)}}
+@keyframes wizard-cloak-follow {0%,100%{transform:rotate(0) skewX(0)}23%{transform:rotate(-6deg) skewX(-5deg)}53%{transform:rotate(9deg) skewX(7deg)}82%{transform:rotate(-3deg)}}
+@keyframes wizard-act-hit {0%,100%{transform:translateX(0) rotate(0) scale(1);filter:brightness(1)}16%{transform:translateX(var(--wizard-recoil)) translateY(6px) rotate(var(--wizard-recoil-tilt)) scale(.85);filter:brightness(1.9) drop-shadow(0 0 13px #ff647a)}45%{transform:translateX(var(--wizard-snap)) translateY(-5px) rotate(7deg) scale(1.07);filter:brightness(1.3)}74%{transform:translateX(-4px) translateY(2px) rotate(-3deg) scale(.97)}}
+@keyframes wizard-arm-flinch {0%,100%{transform:rotate(0)}18%{transform:rotate(-37deg)}54%{transform:rotate(18deg)}}
+@keyframes wizard-head-hit {0%,100%{transform:rotate(0)}18%{transform:rotate(18deg) translateY(-3px)}55%{transform:rotate(-7deg)}}
+@keyframes wizard-hat-hit-v3 {0%,100%{transform:rotate(0)}22%{transform:rotate(-27deg) translateY(-8px)}52%{transform:rotate(12deg) translateY(1px)}}
+@keyframes wizard-cloak-hit {0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) skewX(-9deg)}59%{transform:rotate(6deg) skewX(5deg)}}
+@keyframes wizard-emote-pop {0%{opacity:0;transform:translateY(9px) scale(.4)}25%{opacity:1;transform:translateY(-11px) scale(1.2)}62%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-19px) scale(.9)}}
+@keyframes wizard-victory-pose {0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-20px) rotate(-8deg)}55%{transform:translateY(-10px) rotate(10deg)}}
+@keyframes wizard-sad-breathe {0%,100%{transform:translateY(9px) rotate(-5deg) scaleY(.89)}50%{transform:translateY(12px) rotate(-5deg) scaleY(.86)}}
+@keyframes wizard-happy-idle {0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+@media(max-width:650px) {
+ .wizard-arena{height:124px}
+ .wizard{flex-basis:97px}
+ .wizard .wizard-figure > svg{width:93px;height:101px}
+ .wizard-emote{right:-2px;top:-5px;min-width:22px;height:22px;font-size:16px}
+ .result-wizard .wizard-figure > svg{width:110px;height:113px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .wizard,.wizard-figure,.wizard-robe-part,.wizard-back-arm-part,.wizard-front-arm-part,.wizard-staff-part,.wizard-head-group,.wizard-hat-part,.wizard-aura,
+ .wizard-face .wizard-open-eyes,.wizard-face .wizard-closed-eyes,.wizard-face .wizard-pupils,.wizard-emote,
+ .wizard.wizard-cast,.wizard.wizard-hit,.result-wizard.wizard-victory,.result-wizard .wizard-figure
+ {animation:none!important;transition:none!important}
+ .wizard-emote,.wizard-projectile{display:none!important}
+}

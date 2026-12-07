@@ -29,7 +29,7 @@ function useStream(id) {
 /* Wizard animations are visual-only. Server HP/stats remain the source of truth. */
 function wizardMotion(id, className, duration=620) {
   const el=$(id);if(!el)return;
-  el.classList.remove('wizard-cast','wizard-hit','wizard-victory');
+  for(const pose of ['wizard-cast','wizard-hit','wizard-victory'])el.classList.remove(pose);
   void el.offsetWidth;el.classList.add(className);
   clearTimeout(el._motionTimer);
   el._motionTimer=setTimeout(()=>el.classList.remove(className),duration);
@@ -39,8 +39,8 @@ function wizardSpell(direction) {
   const source=direction==='outgoing'?'playerWizard':'opponentWizard';
   const target=direction==='outgoing'?'opponentWizard':'playerWizard';
   // Casting has a short wind-up. Recoil starts as the projectile arrives.
-  wizardMotion(source,'wizard-cast',640);
-  wizardMotion(target,'wizard-hit',960);
+  wizardMotion(source,'wizard-cast',780);
+  wizardMotion(target,'wizard-hit',1150);
   const projectile=document.createElement('span');
   projectile.className='wizard-projectile '+(direction==='outgoing'?'outgoing':'incoming');
   projectile.addEventListener('animationend',()=>projectile.remove(),{once:true});
@@ -129,6 +129,13 @@ function keyAccuracy(stats) {
   return total?Math.round(100*accepted/total):0;
 }
 function stopBattleTyping() {
+  // Release visual poses between rounds; do not leave a charging wizard behind.
+  for(const id of ['playerWizard','opponentWizard']){
+    const wizard=$(id);
+    clearTimeout(wizard._motionTimer);
+    for(const pose of ['wizard-charging','wizard-proud','wizard-cast','wizard-hit'])wizard.classList.remove(pose);
+  }
+  $('wizardProjectiles').replaceChildren();
   if(activeWordId!==null)typingEpoch++;
   activeWordId=null;pendingTyping=null;typingLocked=false;
   clearTimeout(typingRetry);typingRetry=null;
@@ -165,6 +172,11 @@ function drawBattleTyping() {
   $('correctCount').textContent=current.stats.correct;
   $('wrongCount').textContent=current.stats.wrong+Math.max(0,local.mistakes-current.typing.mistakes);
   highlightWord(current.word.name,local.typed);
+  // Focus eyes and charge the staff as letters are typed; combo milestones
+  // switch to a happy face whenever the wizard is not busy casting.
+  $('playerWizard').classList.toggle('wizard-charging',local.typed.length>0 && local.typed.length<current.word.name.length);
+  $('playerWizard').classList.toggle('wizard-proud',combo>=3);
+  // The opponent's private word progress is never revealed to this client.
 }
 function queueTyping(report) {
   if(current?.status!=='playing'||!activeWordId||typingLocked)return;

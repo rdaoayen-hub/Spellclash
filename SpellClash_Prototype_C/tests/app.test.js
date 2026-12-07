@@ -259,3 +259,22 @@ test('a terminal server error locks input and does not send an already queued re
   h.type('g');
   assert.equal(h.element('wordInput').value,'ma');
 });
+
+test('Wizard faces track typing, casts, hits, combo excitement and reset on leaving',async()=>{
+  const h=await harness();
+  h.update(snapshot());
+  h.type('ma');
+  assert.equal(h.element('playerWizard').classList.contains('wizard-charging'),true);
+  h.update(snapshot({revision:11,typing:{typed:'ma'},stats:{correct:6},opponent:{hp:97}}));
+  assert.equal(h.element('playerWizard').classList.contains('wizard-cast'),true);
+  assert.equal(h.element('opponentWizard').classList.contains('wizard-hit'),true);
+  const h2=snapshot({revision:12,hp:97,typing:{typed:'ma'},opponent:{hp:97}});
+  h.update(h2);
+  assert.equal(h.element('playerWizard').classList.contains('wizard-hit'),true);
+  h.update(snapshot({revision:13,typing:{typed:'ma'},combo:4,opponent:{hp:97},hp:97}));
+  assert.equal(h.element('playerWizard').classList.contains('wizard-proud'),true);
+  h.update(snapshot({status:'menu',matchId:null,revision:0,word:null,typing:null}));
+  assert.equal(h.element('playerWizard').classList.contains('wizard-charging'),false);
+  assert.equal(h.element('playerWizard').classList.contains('wizard-proud'),false);
+  assert.equal(h.element('playerWizard').classList.contains('wizard-hit'),false);
+});

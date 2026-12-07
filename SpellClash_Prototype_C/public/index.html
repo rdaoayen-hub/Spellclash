@@ -3,17 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpellClash — Two-Player Prototype</title>
-<link rel="stylesheet" href="styles.css?v=wizards-fluid-2">
+<link rel="stylesheet" href="styles.css?v=wizards-alive-3">
 </head>
 <body>
 <svg class="wizard-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
 <symbol id="wizard-robe-shape" viewBox="0 0 112 128">
-<ellipse cx="56" cy="116" rx="40" ry="7" fill="#080b23" opacity=".5"/>
-<path d="M42 113L35 122H49L54 113M60 113L65 122H79L71 113" fill="#1b1834"/>
-<path d="M32 64Q56 52 80 64L94 111Q56 125 18 111Z" fill="var(--wizard-robe)" stroke="#0a1231" stroke-width="3"/>
-<path d="M56 64L45 113L57 118L68 113Z" fill="var(--wizard-trim)" opacity=".85"/>
-<path d="M24 74L9 91L18 97L43 86Z" fill="var(--wizard-robe)" stroke="#0a1231" stroke-width="3"/>
-<path d="M76 75L94 65L101 72L83 92Z" fill="var(--wizard-robe)" stroke="#0a1231" stroke-width="3"/>
+<ellipse cx="56" cy="119" rx="36" ry="5" fill="#05091d" opacity=".55"/>
+<path d="M43 109L38 122H52L56 109M60 109L64 122H78L68 109" fill="#181933"/>
+<path d="M36 64Q56 56 76 65L91 112Q61 125 21 111Z" fill="var(--wizard-robe)" stroke="#0a1231" stroke-width="3"/>
+<path d="M56 65L44 114L58 119L69 114Z" fill="var(--wizard-trim)" opacity=".88"/>
+<path d="M32 91Q58 98 84 90" stroke="#201543" stroke-width="4" opacity=".55" fill="none"/>
+<path d="M35 65L27 83L36 91" fill="var(--wizard-robe)" stroke="#27154e" stroke-width="2"/>
+</symbol>
+<symbol id="wizard-back-arm-shape" viewBox="0 0 112 128">
+<path d="M32 70Q22 72 9 89L16 99Q33 95 43 85L46 74Z" fill="var(--wizard-robe)" stroke="#0a1231" stroke-width="3"/>
+<ellipse cx="15" cy="93" rx="6" ry="5" fill="#f3c8a5"/>
+<path d="M12 87L21 91" stroke="var(--wizard-trim)" stroke-width="3"/>
+</symbol>
+<symbol id="wizard-front-arm-shape" viewBox="0 0 112 128">
+<path d="M77 70Q87 65 98 63L104 74Q93 87 80 88L73 82Z" fill="var(--wizard-robe)" stroke="#0a1231" stroke-width="3"/>
+<ellipse cx="97" cy="68" rx="7" ry="6" fill="#f3c8a5"/>
+<path d="M88 65L93 77" stroke="var(--wizard-trim)" stroke-width="4"/>
 </symbol>
 <symbol id="wizard-staff-shape" viewBox="0 0 112 128">
 <path d="M84 70L105 43" stroke="var(--wizard-staff)" stroke-width="5" stroke-linecap="round"/>
@@ -22,9 +32,9 @@
 <symbol id="wizard-head-shape" viewBox="0 0 112 128">
 <path d="M44 55L43 70Q56 80 69 70L68 55Z" fill="#eabda6"/>
 <ellipse cx="56" cy="45" rx="23" ry="24" fill="#f3c8a5"/>
-<path d="M36 47Q56 30 76 47L73 57Q56 64 39 57Z" fill="#d8e7f4"/>
-<circle cx="48" cy="47" r="2.5" fill="#1e2943"/><circle cx="64" cy="47" r="2.5" fill="#1e2943"/>
-<path d="M51 54Q56 59 61 54" fill="none" stroke="#a25b61" stroke-width="2" stroke-linecap="round"/>
+<path d="M37 39Q40 26 56 25Q70 26 75 39Q69 34 63 36Q53 32 47 38Q42 38 37 39Z" fill="#d8e7f4"/>
+<ellipse cx="35" cy="47" rx="3" ry="5" fill="#eabda6"/>
+<ellipse cx="77" cy="47" rx="3" ry="5" fill="#eabda6"/>
 </symbol>
 <symbol id="wizard-hat-shape" viewBox="0 0 112 128">
 <path d="M19 36Q39 27 46 0L57 23Q75 30 93 36Q57 51 19 36Z" fill="var(--wizard-hat)" stroke="#0a1231" stroke-width="3"/>
@@ -101,9 +111,87 @@
       </div>
     </div>
     <div class="wizard-arena" id="wizardArena" aria-label="Your wizard on the left, opponent wizard on the right">
-      <div id="playerWizard" class="wizard wizard-player" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-staff-part" href="#wizard-staff-shape"></use><use class="wizard-head-part" href="#wizard-head-shape"></use><use class="wizard-hat-part" href="#wizard-hat-shape"></use></svg></span><span class="wizard-caption">YOU</span></div>
+      <div id="playerWizard" class="wizard wizard-player" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-back-arm-part" href="#wizard-back-arm-shape"></use><g class="wizard-head-group"><use class="wizard-head-part" href="#wizard-head-shape"></use><g class="wizard-face">
+  <g class="expression expression-idle">
+    <path d="M42 41Q47 38 52 41M60 41Q65 38 70 41" stroke="#66445f" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g class="wizard-open-eyes"><ellipse cx="48" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><ellipse cx="64" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><g class="wizard-pupils"><circle cx="49" cy="46" r="1" fill="#fff"/><circle cx="65" cy="46" r="1" fill="#fff"/></g></g>
+    <g class="wizard-closed-eyes"><path d="M44 47Q48 50 52 47M60 47Q64 50 68 47" stroke="#1e2943" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>
+    <path d="M51 56Q56 59 61 55" stroke="#a25b61" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </g>
+  <g class="expression expression-focus">
+    <path d="M42 41L53 44M59 44L70 41" stroke="#4c304e" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    <ellipse cx="48" cy="47" rx="3.3" ry="3.2" fill="#1e2943"/><ellipse cx="64" cy="47" rx="3.3" ry="3.2" fill="#1e2943"/>
+    <path d="M51 56L61 56" stroke="#8c4455" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g class="expression expression-cast">
+    <path d="M41 41L52 44M60 44L71 41" stroke="#412d4e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 47L53 48M59 48L68 47" stroke="#172642" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M50 54Q56 62 63 54Q57 58 50 54Z" fill="#843b54" stroke="#843b54" stroke-width="1.2"/>
+    <path d="M51 54L62 54" stroke="#fff7f0" stroke-width="2"/>
+  </g>
+  <g class="expression expression-hit">
+    <path d="M41 39L50 37M62 37L71 39" stroke="#6c365c" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="48" cy="46" rx="5" ry="5.6" fill="#fff5ec"/><ellipse cx="64" cy="46" rx="5" ry="5.6" fill="#fff5ec"/>
+    <circle cx="48" cy="46" r="2.3" fill="#2a2543"/><circle cx="64" cy="46" r="2.3" fill="#2a2543"/>
+    <ellipse cx="56" cy="57" rx="4.3" ry="5.4" fill="#8d3d58" stroke="#a34f63" stroke-width="1"/>
+    <circle cx="42" cy="53" r="2" fill="#f78e98" opacity=".7"/>
+  </g>
+  <g class="expression expression-happy">
+    <path d="M41 41Q46 37 51 41M61 41Q66 37 71 41" stroke="#74456b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M43 47Q48 41 53 47M59 47Q64 41 69 47" stroke="#232947" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M48 54Q56 66 65 54Q57 60 48 54Z" fill="#9b3c60"/>
+    <path d="M49 54Q56 58 64 54" stroke="#fff4f2" stroke-width="2.2" fill="none"/>
+    <ellipse cx="41" cy="52" rx="4" ry="2.4" fill="#ed8d97" opacity=".75"/>
+    <ellipse cx="71" cy="52" rx="4" ry="2.4" fill="#ed8d97" opacity=".75"/>
+  </g>
+  <g class="expression expression-sad">
+    <path d="M41 38L52 42M60 42L71 38" stroke="#6c425e" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M44 48Q48 45 52 49M60 49Q64 45 68 48" stroke="#2b2c48" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M50 59Q56 52 62 59" stroke="#a34760" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M66 51L69 58Q72 63 67 64Q62 62 66 51Z" fill="#87d9f7" opacity=".9"/>
+  </g>
+</g></g><use class="wizard-hat-part" href="#wizard-hat-shape"></use><use class="wizard-front-arm-part" href="#wizard-front-arm-shape"></use><use class="wizard-staff-part" href="#wizard-staff-shape"></use><circle class="wizard-aura" cx="105" cy="42" r="15" fill="none" stroke="var(--wizard-glow)" stroke-width="2.5" stroke-dasharray="4 5"/></svg></span><span class="wizard-caption">YOU</span><span class="wizard-emote" aria-hidden="true"></span></div>
       <div class="arena-center" aria-hidden="true"><span>✦</span><small>ARCANE DUEL</small></div>
-      <div id="opponentWizard" class="wizard wizard-opponent" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-staff-part" href="#wizard-staff-shape"></use><use class="wizard-head-part" href="#wizard-head-shape"></use><use class="wizard-hat-part" href="#wizard-hat-shape"></use></svg></span><span class="wizard-caption">OPPONENT</span></div>
+      <div id="opponentWizard" class="wizard wizard-opponent" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-back-arm-part" href="#wizard-back-arm-shape"></use><g class="wizard-head-group"><use class="wizard-head-part" href="#wizard-head-shape"></use><g class="wizard-face">
+  <g class="expression expression-idle">
+    <path d="M42 41Q47 38 52 41M60 41Q65 38 70 41" stroke="#66445f" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g class="wizard-open-eyes"><ellipse cx="48" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><ellipse cx="64" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><g class="wizard-pupils"><circle cx="49" cy="46" r="1" fill="#fff"/><circle cx="65" cy="46" r="1" fill="#fff"/></g></g>
+    <g class="wizard-closed-eyes"><path d="M44 47Q48 50 52 47M60 47Q64 50 68 47" stroke="#1e2943" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>
+    <path d="M51 56Q56 59 61 55" stroke="#a25b61" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </g>
+  <g class="expression expression-focus">
+    <path d="M42 41L53 44M59 44L70 41" stroke="#4c304e" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    <ellipse cx="48" cy="47" rx="3.3" ry="3.2" fill="#1e2943"/><ellipse cx="64" cy="47" rx="3.3" ry="3.2" fill="#1e2943"/>
+    <path d="M51 56L61 56" stroke="#8c4455" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g class="expression expression-cast">
+    <path d="M41 41L52 44M60 44L71 41" stroke="#412d4e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 47L53 48M59 48L68 47" stroke="#172642" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M50 54Q56 62 63 54Q57 58 50 54Z" fill="#843b54" stroke="#843b54" stroke-width="1.2"/>
+    <path d="M51 54L62 54" stroke="#fff7f0" stroke-width="2"/>
+  </g>
+  <g class="expression expression-hit">
+    <path d="M41 39L50 37M62 37L71 39" stroke="#6c365c" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="48" cy="46" rx="5" ry="5.6" fill="#fff5ec"/><ellipse cx="64" cy="46" rx="5" ry="5.6" fill="#fff5ec"/>
+    <circle cx="48" cy="46" r="2.3" fill="#2a2543"/><circle cx="64" cy="46" r="2.3" fill="#2a2543"/>
+    <ellipse cx="56" cy="57" rx="4.3" ry="5.4" fill="#8d3d58" stroke="#a34f63" stroke-width="1"/>
+    <circle cx="42" cy="53" r="2" fill="#f78e98" opacity=".7"/>
+  </g>
+  <g class="expression expression-happy">
+    <path d="M41 41Q46 37 51 41M61 41Q66 37 71 41" stroke="#74456b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M43 47Q48 41 53 47M59 47Q64 41 69 47" stroke="#232947" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M48 54Q56 66 65 54Q57 60 48 54Z" fill="#9b3c60"/>
+    <path d="M49 54Q56 58 64 54" stroke="#fff4f2" stroke-width="2.2" fill="none"/>
+    <ellipse cx="41" cy="52" rx="4" ry="2.4" fill="#ed8d97" opacity=".75"/>
+    <ellipse cx="71" cy="52" rx="4" ry="2.4" fill="#ed8d97" opacity=".75"/>
+  </g>
+  <g class="expression expression-sad">
+    <path d="M41 38L52 42M60 42L71 38" stroke="#6c425e" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M44 48Q48 45 52 49M60 49Q64 45 68 48" stroke="#2b2c48" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M50 59Q56 52 62 59" stroke="#a34760" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M66 51L69 58Q72 63 67 64Q62 62 66 51Z" fill="#87d9f7" opacity=".9"/>
+  </g>
+</g></g><use class="wizard-hat-part" href="#wizard-hat-shape"></use><use class="wizard-front-arm-part" href="#wizard-front-arm-shape"></use><use class="wizard-staff-part" href="#wizard-staff-shape"></use><circle class="wizard-aura" cx="105" cy="42" r="15" fill="none" stroke="var(--wizard-glow)" stroke-width="2.5" stroke-dasharray="4 5"/></svg></span><span class="wizard-caption">OPPONENT</span><span class="wizard-emote" aria-hidden="true"></span></div>
       <div id="wizardProjectiles" class="wizard-projectiles" aria-hidden="true"></div>
     </div>
     <div class="word-stage" id="wordStage"><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="impactNumber" class="impact-number" aria-hidden="true"></div><div id="streakBanner" class="streak-banner" aria-hidden="true"></div><div class="word-meta"><div class="combo-note" id="comboNote">combo ×0</div><span class="tier-tag" id="tierTag">tier 1 · novice</span></div><div class="target-word" id="targetWord">magic</div>
@@ -111,11 +199,50 @@
       <div class="typed-line"><input id="wordInput" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word — spells cast automatically" aria-label="Type the shown word" aria-describedby="battleFeedback" autocorrect="off"></div><div class="cast-details"><div class="dmg-float" id="damagePreview">3 damage + combo bonus</div><div id="battleFeedback" class="feedback">Complete the word to cast. Wrong keys break your combo.</div></div></div>
     <div class="battle-footer"><div><span id="correctCount">0</span> spells cast &nbsp; • &nbsp; <span id="wrongCount">0</span> wrong keys</div><button class="textbtn" id="leaveBattle">Leave match</button></div>
   </section>
-  <section id="results" class="screen"><div class="results"><div class="result-tag">MATCH COMPLETE</div><div id="resultWizard" class="wizard result-wizard wizard-player" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-staff-part" href="#wizard-staff-shape"></use><use class="wizard-head-part" href="#wizard-head-shape"></use><use class="wizard-hat-part" href="#wizard-hat-shape"></use></svg></span></div><h2 class="result-title" id="resultTitle">Victory</h2><p id="resultNote" class="subtext"></p><p id="resultAchievement" class="achievement"></p><div class="stat-grid"><div class="stat"><b id="accuracy">100%</b><span>typing accuracy</span></div><div class="stat"><b id="wpm">0</b><span>words per min</span></div><div class="stat"><b id="longest">×0</b><span>longest combo</span></div></div><div class="menu-actions"><button class="btn primary" id="rematchButton">Rematch<small>both players must choose this</small></button><button class="btn" id="menuButton">Back to menu</button></div><p id="rematchNote" class="hint"></p><button class="textbtn" id="rateMatchButton">⭐ Rate your experience</button></div></section>
+  <section id="results" class="screen"><div class="results"><div class="result-tag">MATCH COMPLETE</div><div id="resultWizard" class="wizard result-wizard wizard-player" aria-hidden="true"><span class="wizard-figure"><svg viewBox="0 0 112 128" aria-hidden="true"><use class="wizard-robe-part" href="#wizard-robe-shape"></use><use class="wizard-back-arm-part" href="#wizard-back-arm-shape"></use><g class="wizard-head-group"><use class="wizard-head-part" href="#wizard-head-shape"></use><g class="wizard-face">
+  <g class="expression expression-idle">
+    <path d="M42 41Q47 38 52 41M60 41Q65 38 70 41" stroke="#66445f" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g class="wizard-open-eyes"><ellipse cx="48" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><ellipse cx="64" cy="47" rx="3.4" ry="4.1" fill="#1e2943"/><g class="wizard-pupils"><circle cx="49" cy="46" r="1" fill="#fff"/><circle cx="65" cy="46" r="1" fill="#fff"/></g></g>
+    <g class="wizard-closed-eyes"><path d="M44 47Q48 50 52 47M60 47Q64 50 68 47" stroke="#1e2943" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>
+    <path d="M51 56Q56 59 61 55" stroke="#a25b61" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </g>
+  <g class="expression expression-focus">
+    <path d="M42 41L53 44M59 44L70 41" stroke="#4c304e" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    <ellipse cx="48" cy="47" rx="3.3" ry="3.2" fill="#1e2943"/><ellipse cx="64" cy="47" rx="3.3" ry="3.2" fill="#1e2943"/>
+    <path d="M51 56L61 56" stroke="#8c4455" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g class="expression expression-cast">
+    <path d="M41 41L52 44M60 44L71 41" stroke="#412d4e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 47L53 48M59 48L68 47" stroke="#172642" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M50 54Q56 62 63 54Q57 58 50 54Z" fill="#843b54" stroke="#843b54" stroke-width="1.2"/>
+    <path d="M51 54L62 54" stroke="#fff7f0" stroke-width="2"/>
+  </g>
+  <g class="expression expression-hit">
+    <path d="M41 39L50 37M62 37L71 39" stroke="#6c365c" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="48" cy="46" rx="5" ry="5.6" fill="#fff5ec"/><ellipse cx="64" cy="46" rx="5" ry="5.6" fill="#fff5ec"/>
+    <circle cx="48" cy="46" r="2.3" fill="#2a2543"/><circle cx="64" cy="46" r="2.3" fill="#2a2543"/>
+    <ellipse cx="56" cy="57" rx="4.3" ry="5.4" fill="#8d3d58" stroke="#a34f63" stroke-width="1"/>
+    <circle cx="42" cy="53" r="2" fill="#f78e98" opacity=".7"/>
+  </g>
+  <g class="expression expression-happy">
+    <path d="M41 41Q46 37 51 41M61 41Q66 37 71 41" stroke="#74456b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M43 47Q48 41 53 47M59 47Q64 41 69 47" stroke="#232947" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M48 54Q56 66 65 54Q57 60 48 54Z" fill="#9b3c60"/>
+    <path d="M49 54Q56 58 64 54" stroke="#fff4f2" stroke-width="2.2" fill="none"/>
+    <ellipse cx="41" cy="52" rx="4" ry="2.4" fill="#ed8d97" opacity=".75"/>
+    <ellipse cx="71" cy="52" rx="4" ry="2.4" fill="#ed8d97" opacity=".75"/>
+  </g>
+  <g class="expression expression-sad">
+    <path d="M41 38L52 42M60 42L71 38" stroke="#6c425e" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M44 48Q48 45 52 49M60 49Q64 45 68 48" stroke="#2b2c48" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M50 59Q56 52 62 59" stroke="#a34760" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M66 51L69 58Q72 63 67 64Q62 62 66 51Z" fill="#87d9f7" opacity=".9"/>
+  </g>
+</g></g><use class="wizard-hat-part" href="#wizard-hat-shape"></use><use class="wizard-front-arm-part" href="#wizard-front-arm-shape"></use><use class="wizard-staff-part" href="#wizard-staff-shape"></use><circle class="wizard-aura" cx="105" cy="42" r="15" fill="none" stroke="var(--wizard-glow)" stroke-width="2.5" stroke-dasharray="4 5"/></svg></span></div><h2 class="result-title" id="resultTitle">Victory</h2><p id="resultNote" class="subtext"></p><p id="resultAchievement" class="achievement"></p><div class="stat-grid"><div class="stat"><b id="accuracy">100%</b><span>typing accuracy</span></div><div class="stat"><b id="wpm">0</b><span>words per min</span></div><div class="stat"><b id="longest">×0</b><span>longest combo</span></div></div><div class="menu-actions"><button class="btn primary" id="rematchButton">Rematch<small>both players must choose this</small></button><button class="btn" id="menuButton">Back to menu</button></div><p id="rematchNote" class="hint"></p><button class="textbtn" id="rateMatchButton">⭐ Rate your experience</button></div></section>
   <div id="toast" class="toast" role="status"></div>
   <dialog id="guideDialog" class="modal"><h2>✦ Your first duel</h2><p><strong>1.</strong> Type the highlighted letters in order. Finishing the word casts a spell automatically.</p><p><strong>2.</strong> A wrong key stays out of the box. A short shake and red flash show the mistake, and your combo resets.</p><p><strong>3.</strong> Finish that word for normal damage. Your next word without a wrong key starts a new combo.</p><p><strong>4.</strong> Backspace and Delete are disabled during typing. Your correct letters stay in place.</p><p><strong>5.</strong> Reduce your opponent's HP to zero to win. Try Practice first, or invite a friend with a Private Room code.</p><button class="btn primary" id="closeGuide">Let's play!</button></dialog>
   <dialog id="reviewDialog" class="modal"><h2>⭐ Tester feedback</h2><p>Your feedback helps improve SpellClash. No account needed.</p><label>How fun was your session? <select id="funRating"><option value="5">5 — Super fun</option><option value="4">4 — Fun</option><option value="3">3 — Okay</option><option value="2">2 — Needs work</option><option value="1">1 — Not fun yet</option></select></label><label>How clear were the controls? <select id="clarityRating"><option value="5">5 — Very clear</option><option value="4">4 — Clear</option><option value="3">3 — Average</option><option value="2">2 — Confusing</option><option value="1">1 — Very confusing</option></select></label><label>What should we improve? <textarea id="testerComment" rows="3" maxlength="700" placeholder="Spell effects, word difficulty, connection, fairness..."></textarea></label><p class="hint">Feedback downloads as a text file on this computer. Give it to the team afterward.</p><div class="modal-actions"><button class="btn primary" id="saveReview">Save feedback</button><button class="btn" id="closeReview">Close</button></div></dialog>
 </main>
-<script src="effects.js" defer></script><script src="typing.js?v=wrong-key-2" defer></script><script src="app.js?v=wizards-fluid-2" defer></script>
+<script src="effects.js" defer></script><script src="typing.js?v=wrong-key-2" defer></script><script src="app.js?v=wizards-alive-3" defer></script>
 <script src="practice.js?v=wrong-key-2" defer></script>
 </body></html>
