@@ -170,3 +170,100 @@
 @keyframes wizard-cheer{25%{transform:translateY(-16px) rotate(-9deg)}65%{transform:translateY(-8px) rotate(8deg)}}
 @media(max-width:650px){.wizard-arena{height:102px}.wizard{flex-basis:88px}.wizard svg{width:82px;height:88px}.wizard-caption{font-size:9px}.arena-center small{font-size:8px}.wizard-projectile,.wizard-projectile.incoming{top:30px}.result-wizard{height:112px}.result-wizard svg{width:100px;height:106px}}
 @media(prefers-reduced-motion:reduce){.wizard.wizard-cast,.wizard.wizard-hit,.wizard.wizard-victory,.wizard-projectile{animation:none!important}.wizard-projectile{display:none}}
+
+/* Livelier articulated wizards: idle float, casting anticipation and hit recoil.
+   Motion is contained to the arena, never the typing input or health bars. */
+.wizard {
+  --wizard-windup:-10px; --wizard-thrust:15px; --wizard-back-tilt:-11deg;
+  --wizard-forward-tilt:10deg; --wizard-recoil:-18px; --wizard-snap:6px;
+  --wizard-recoil-tilt:-10deg;
+}
+.wizard-opponent {
+  --wizard-windup:10px; --wizard-thrust:-15px; --wizard-back-tilt:11deg;
+  --wizard-forward-tilt:-10deg; --wizard-recoil:18px; --wizard-snap:-6px;
+  --wizard-recoil-tilt:10deg;
+}
+.wizard-figure {
+  display:block; flex:none; transform-origin:50% 84%;
+  animation:wizard-idle 2.75s ease-in-out infinite;
+  will-change:transform;
+}
+.wizard-opponent .wizard-figure { animation-delay:-1.4s; }
+.wizard-robe-part,.wizard-staff-part,.wizard-hat-part {
+  transform-box:view-box;
+}
+.wizard-robe-part { transform-origin:56px 70px; animation:wizard-robe-idle 2.75s ease-in-out infinite; }
+.wizard-staff-part { transform-origin:84px 70px; animation:wizard-staff-idle 2.5s ease-in-out infinite; }
+.wizard-hat-part { transform-origin:56px 36px; animation:wizard-hat-idle 2.75s ease-in-out infinite; }
+.wizard-opponent .wizard-staff-part,.wizard-opponent .wizard-hat-part { animation-delay:-1.4s; }
+.wizard.wizard-cast { animation:wizard-cast-fluid .58s cubic-bezier(.22,.7,.23,1) both; }
+.wizard.wizard-hit { animation:wizard-hit-fluid .49s ease-out .40s both; }
+.wizard.wizard-cast .wizard-figure,.wizard.wizard-hit .wizard-figure { animation-play-state:paused; }
+.wizard.wizard-cast .wizard-staff-part { animation:wizard-staff-cast .58s ease-out both; }
+.wizard.wizard-cast .wizard-hat-part { animation:wizard-hat-cast .58s ease-out both; }
+.wizard.wizard-cast .wizard-robe-part { animation:wizard-robe-cast .58s ease-out both; }
+.wizard.wizard-hit .wizard-hat-part { animation:wizard-hat-hit .49s ease-out .40s both; }
+.wizard.wizard-hit .wizard-staff-part { animation:wizard-staff-hit .49s ease-out .40s both; }
+.wizard-projectile { animation:wizard-bolt-out .49s ease-in .16s forwards; opacity:0; }
+.wizard-projectile.incoming { animation-name:wizard-bolt-in; }
+@keyframes wizard-idle {
+  0%,100%{transform:translateY(0) rotate(-1.2deg)}
+  50%{transform:translateY(-7px) rotate(1.8deg)}
+}
+@keyframes wizard-robe-idle {
+  0%,100%{transform:scaleX(1)}
+  50%{transform:scaleX(1.028) rotate(1.5deg)}
+}
+@keyframes wizard-staff-idle {
+  0%,100%{transform:rotate(-3deg)}
+  50%{transform:rotate(3deg)}
+}
+@keyframes wizard-hat-idle {
+  0%,100%{transform:rotate(-2deg) translateY(0)}
+  50%{transform:rotate(2deg) translateY(-1px)}
+}
+@keyframes wizard-cast-fluid {
+  0%,100%{transform:translate(0,0) rotate(0) scale(1)}
+  18%{transform:translateX(var(--wizard-windup)) translateY(5px) rotate(var(--wizard-back-tilt)) scale(.96)}
+  43%{transform:translateX(var(--wizard-thrust)) translateY(-11px) rotate(var(--wizard-forward-tilt)) scale(1.07)}
+  64%{transform:translateX(var(--wizard-thrust)) translateY(-5px) rotate(var(--wizard-forward-tilt)) scale(1.03)}
+  84%{transform:translateX(var(--wizard-windup)) translateY(2px) rotate(-2deg)}
+}
+@keyframes wizard-staff-cast {
+  0%,100%{transform:rotate(0)}
+  20%{transform:rotate(-30deg)}
+  43%,64%{transform:rotate(25deg)}
+  82%{transform:rotate(-6deg)}
+}
+@keyframes wizard-hat-cast {
+  0%,100%{transform:rotate(0)}
+  22%{transform:rotate(8deg) translateY(2px)}
+  47%{transform:rotate(-8deg) translateY(-3px)}
+  77%{transform:rotate(3deg)}
+}
+@keyframes wizard-robe-cast {
+  0%,100%{transform:rotate(0) scaleX(1)}
+  25%{transform:rotate(-4deg) scaleX(.95)}
+  50%{transform:rotate(5deg) scaleX(1.07)}
+}
+@keyframes wizard-hit-fluid {
+  0%,100%{transform:translateX(0) translateY(0) rotate(0) scale(1);filter:brightness(1)}
+  20%{transform:translateX(var(--wizard-recoil)) translateY(5px) rotate(var(--wizard-recoil-tilt)) scale(.89);filter:brightness(2) drop-shadow(0 0 11px #ff647a)}
+  43%{transform:translateX(var(--wizard-snap)) translateY(-3px) rotate(3deg) scale(1.02);filter:brightness(1.55)}
+  70%{transform:translateX(-3px) translateY(1px) rotate(-2deg) scale(.98);filter:brightness(1.1)}
+}
+@keyframes wizard-hat-hit {
+  0%,100%{transform:rotate(0)}
+  23%{transform:rotate(-16deg) translateY(-4px)}
+  60%{transform:rotate(8deg) translateY(2px)}
+}
+@keyframes wizard-staff-hit {
+  0%,100%{transform:rotate(0)}
+  20%{transform:rotate(-25deg)}
+  56%{transform:rotate(12deg)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .wizard-figure,.wizard-staff-part,.wizard-hat-part,.wizard-robe-part { animation:none!important; }
+  .wizard.wizard-cast,.wizard.wizard-hit,.wizard.wizard-victory { animation:none!important; }
+  .wizard-projectile { display:none!important; }
+}

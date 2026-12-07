@@ -38,8 +38,9 @@ function wizardSpell(direction) {
   if(!$('battle').classList.contains('active'))return;
   const source=direction==='outgoing'?'playerWizard':'opponentWizard';
   const target=direction==='outgoing'?'opponentWizard':'playerWizard';
-  wizardMotion(source,'wizard-cast');
-  wizardMotion(target,'wizard-hit');
+  // Casting has a short wind-up. Recoil starts as the projectile arrives.
+  wizardMotion(source,'wizard-cast',640);
+  wizardMotion(target,'wizard-hit',960);
   const projectile=document.createElement('span');
   projectile.className='wizard-projectile '+(direction==='outgoing'?'outgoing':'incoming');
   projectile.addEventListener('animationend',()=>projectile.remove(),{once:true});
