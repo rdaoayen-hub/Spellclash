@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 let current = null, stream = null, pending = false, finishedMatch = null, countdownTimer = null;
 let activeWordId = null, typingEpoch = 0, pendingTyping = null;
 let typingInFlight = false, typingRetry = null, typingLocked = false;
+let matchmakingInterval = null, matchmakingSession = null;
 const storageKey = 'spellclash-prototype-id';
 const display = screen => {for(const section of document.querySelectorAll('.screen')) section.classList.toggle('active',section.id===screen);};
 function toast(message) { const el=$('toast'); el.textContent=message;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),3500); }
@@ -48,14 +49,50 @@ function wizardSpell(direction) {
   setTimeout(()=>projectile.remove(),900);
 }
 
+function stopMatchmakingClock() {
+  if(matchmakingInterval!==null)clearInterval(matchmakingInterval);
+  matchmakingInterval=null;matchmakingSession=null;
+}
+function startMatchmakingClock(state) {
+  // Server time is authoritative; performance.now() keeps the display steady
+  // even if the computer clock is inaccurate or the browser is refreshed.
+  const started=Number(state.waitingSince);
+  const serverTime=Number(state.serverNow);
+  if(!Number.isFinite(started)||started<=0||!Number.isFinite(serverTime)||serverTime<started) {
+    stopMatchmakingClock();
+    $('matchmakingTime').textContent='00:00';
+    return;
+  }
+  const session=[state.id,state.mode,state.roomCode||'',started].join(':');
+  if(matchmakingSession===session&&matchmakingInterval!==null)return;
+  stopMatchmakingClock();
+  matchmakingSession=session;
+  const elapsedAtReceipt=serverTime-started;
+  const receivedAt=performance.now();
+  const tick=()=>{
+    const seconds=Math.max(0,Math.floor((elapsedAtReceipt+performance.now()-receivedAt)/1000));
+    const minutes=String(Math.floor(seconds/60)).padStart(2,'0');
+    const remainder=String(seconds%60).padStart(2,'0');
+    $('matchmakingTime').textContent=minutes+':'+remainder;
+  };
+  tick();
+  matchmakingInterval=setInterval(tick,250);
+}
 function update(state) {
   // A POST response and a streamed snapshot can arrive in either order.
   if(state.matchId && state.matchId===current?.matchId && state.revision<current.revision)return;
   const previous=current;current=state;
+  if(state.status!=='waiting')stopMatchmakingClock();
   if(state.status!=='playing')stopBattleTyping();
   if(state.status==='menu') {clearInterval(countdownTimer);display('menu');if(previous?.status==='playing'||previous?.status==='waiting'||previous?.status==='countdown')toast('Returned to the main menu.');return;}
   if(state.status==='waiting') {
-    display('room');$('roomCodePanel').hidden=state.mode!=='private';$('activeCode').textContent=state.roomCode||'------';return;
+    display('room');
+    $('roomCodePanel').hidden=state.mode!=='private';
+    $('activeCode').textContent=state.roomCode||'------';
+    $('matchmakingHeading').textContent=state.mode==='private'?'Waiting for a friend':'Finding an opponent';
+    $('matchmakingStatus').textContent=state.mode==='private'?'Waiting for someone to enter your room code…':'Searching for an opponent…';
+    startMatchmakingClock(state);
+    return;
   }
   if(state.status==='countdown') {
     display('countdown');

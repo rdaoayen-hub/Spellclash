@@ -280,3 +280,40 @@ test('Private rooms reject bad codes; leaving makes old typing reports unable to
   assert.equal(delayed.stale,true);assert.equal(delayed.cast,false);
   assert.equal(delayed.stats.wrong,0);assert.equal(delayed.opponent.hp,100);
 });
+
+test('Quick matchmaking tracks elapsed wait and clears it after pairing or leaving',async()=>{
+  const alice=(await post('session',{name:'Alice'})).body;
+  const waiting=(await post('quick',{id:alice.id})).body;
+  assert.equal(waiting.status,'waiting');
+  assert.equal(waiting.mode,'quick');
+  assert.ok(Number.isFinite(waiting.waitingSince));
+  assert.ok(waiting.waitingSince<=waiting.serverNow);
+  const started=waiting.waitingSince;
+  await sleep(35);
+  const restored=await state(alice.id);
+  assert.equal(restored.waitingSince,started);
+  assert.ok(restored.serverNow-started>=0);
+  const bob=(await post('session',{name:'Bob'})).body;
+  const joined=(await post('quick',{id:bob.id})).body;
+  assert.equal(joined.status,'countdown');
+  assert.equal(joined.waitingSince,null);
+  assert.equal((await state(alice.id)).waitingSince,null);
+  const left=await post('leave',{id:alice.id});
+  assert.equal(left.body.waitingSince,null);
+  const again=(await post('quick',{id:alice.id})).body;
+  assert.equal(again.status,'waiting');
+  assert.ok(again.waitingSince>=started);
+});
+
+test('Private room wait has a stable timestamp across state requests',async()=>{
+  const host=(await post('session',{name:'Host'})).body;
+  const waiting=(await post('create-room',{id:host.id})).body;
+  assert.equal(waiting.status,'waiting');
+  assert.ok(waiting.waitingSince>0);
+  assert.equal((await state(host.id)).waitingSince,waiting.waitingSince);
+  const guest=(await post('session',{name:'Guest'})).body;
+  const joined=(await post('join-room',{id:guest.id,code:waiting.roomCode})).body;
+  assert.equal(joined.status,'countdown');
+  assert.equal((await state(host.id)).waitingSince,null);
+  assert.equal(joined.waitingSince,null);
+});

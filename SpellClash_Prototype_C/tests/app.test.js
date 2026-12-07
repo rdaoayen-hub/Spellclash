@@ -278,3 +278,39 @@ test('Wizard faces track typing, casts, hits, combo excitement and reset on leav
   assert.equal(h.element('playerWizard').classList.contains('wizard-proud'),false);
   assert.equal(h.element('playerWizard').classList.contains('wizard-hit'),false);
 });
+
+test('Quick matchmaking timer counts up, resists waiting updates and stops on match',async()=>{
+  const h=await harness();
+  const waiting=snapshot({status:'waiting',matchId:null,revision:0,mode:'quick',roomCode:null,waitingSince:190000,serverNow:200000,word:null,typing:null});
+  h.update(waiting);
+  assert.equal(h.element('matchmakingTime').textContent,'00:10');
+  assert.equal(h.element('matchmakingHeading').textContent,'Finding an opponent');
+  assert.equal(h.element('roomCodePanel').hidden,true);
+  await h.advance(1100);
+  assert.equal(h.element('matchmakingTime').textContent,'00:11');
+  h.update({...waiting,serverNow:201100});
+  await h.advance(1100);
+  assert.equal(h.element('matchmakingTime').textContent,'00:12');
+  h.update(snapshot({status:'countdown',matchId:'match-1',startsAt:203000,serverNow:202200}));
+  await h.advance(1100);
+  assert.equal(h.element('matchmakingTime').textContent,'00:12');
+  h.update(snapshot({status:'menu',matchId:null,revision:0}));
+  assert.equal(h.element('menu').classList.contains('active'),true);
+});
+
+test('Private room timer uses server wait start, including restoring after refresh',async()=>{
+  const h=await harness();
+  const waiting=snapshot({status:'waiting',matchId:null,revision:0,mode:'private',roomCode:'ABC123',waitingSince:300000,serverNow:367000,word:null,typing:null});
+  h.update(waiting);
+  assert.equal(h.element('matchmakingTime').textContent,'01:07');
+  assert.equal(h.element('matchmakingHeading').textContent,'Waiting for a friend');
+  assert.equal(h.element('roomCodePanel').hidden,false);
+  assert.equal(h.element('activeCode').textContent,'ABC123');
+  await h.advance(3000);
+  assert.equal(h.element('matchmakingTime').textContent,'01:10');
+  h.update(snapshot({status:'menu',matchId:null,revision:0}));
+  h.update({...waiting,waitingSince:370000,serverNow:370000,roomCode:'ZZ9999'});
+  assert.equal(h.element('matchmakingTime').textContent,'00:00');
+  await h.advance(1000);
+  assert.equal(h.element('matchmakingTime').textContent,'00:01');
+});

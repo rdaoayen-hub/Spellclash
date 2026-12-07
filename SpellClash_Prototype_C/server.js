@@ -48,6 +48,7 @@ function snapshot(player) {
     word:game?.status==='playing'?game.words[player.id]:null,
     typing:game?.status==='playing'?{...game.typing[player.id]}:null,
     startsAt:game?.startsAt||null,
+    waitingSince:!game && player.status==='waiting'?player.waitingSince:null,
     serverNow:now(),
     combo:game?.combo[player.id]||0,stats:game?.stats[player.id]||{correct:0,wrong:0,letters:0,acceptedKeys:0,longest:0},
     winner:game?.winner||null,finished:game?.finished||null,
@@ -75,7 +76,7 @@ function makeMatch(a,b,roomCode) {
     combo:{[a.id]:0,[b.id]:0},stats:{[a.id]:newStats(),[b.id]:newStats()},
     winner:null,finished:null,rematch:new Set(),lastSubmit:{[a.id]:0,[b.id]:0}};
   matches.set(id,game);
-  for(const p of [a,b]) {p.matchId=id;p.status='countdown';p.mode=roomCode?'private':'quick';p.roomCode=roomCode||null;}
+  for(const p of [a,b]) {p.matchId=id;p.status='countdown';p.mode=roomCode?'private':'quick';p.roomCode=roomCode||null;p.waitingSince=null;}
   game.countdownTimer=setTimeout(()=>startMatch(game),COUNTDOWN_MS);
   emitMatch(game);
   return game;
@@ -86,13 +87,13 @@ function leave(player, notify=true) {
   if(game) {
     const other=game.players.map(id=>getPlayer(id)).find(p=>p&&p.id!==player.id);
     if(other && other.matchId===game.id) {
-      other.matchId=null;other.status='menu';other.roomCode=null;
+      other.matchId=null;other.status='menu';other.roomCode=null;other.waitingSince=null;
       if(notify)other.message='Opponent left the match.';
       emit(other);
     }
     clearTimeout(game.countdownTimer);matches.delete(game.id);
   }
-  player.matchId=null;player.status='menu';player.mode=null;player.roomCode=null;
+  player.matchId=null;player.status='menu';player.mode=null;player.roomCode=null;player.waitingSince=null;
   emit(player);
 }
 function resetMatch(game) {
@@ -160,7 +161,7 @@ async function handler(req,res) {
     const body=await parseBody(req);
     if(url.pathname==='/api/session') {
       let player=body.id&&getPlayer(body.id);
-      if(!player){player={id:newId(),name:validName(body.name),status:'menu',mode:null,roomCode:null,matchId:null,connected:false,listeners:new Set(),disconnectTimer:null};players.set(player.id,player);}
+      if(!player){player={id:newId(),name:validName(body.name),status:'menu',mode:null,roomCode:null,waitingSince:null,matchId:null,connected:false,listeners:new Set(),disconnectTimer:null};players.set(player.id,player);}
       else player.name=validName(body.name||player.name);
       return json(res,200,snapshot(player));
     }
@@ -173,12 +174,12 @@ async function handler(req,res) {
       if(other&&other.id!==player.id&&other.status==='waiting'&&other.mode==='quick') {
         waitingId=null;makeMatch(other,player);return json(res,200,snapshot(player));
       }
-      waitingId=player.id;player.status='waiting';player.mode='quick';emit(player);return json(res,200,snapshot(player));
+      waitingId=player.id;player.status='waiting';player.mode='quick';player.waitingSince=now();emit(player);return json(res,200,snapshot(player));
     }
     if(url.pathname==='/api/create-room') {
       leave(player,false);let code=makeCode();
       while([...players.values()].some(p=>p.roomCode===code&&p.status==='waiting'))code=makeCode();
-      player.status='waiting';player.mode='private';player.roomCode=code;emit(player);return json(res,200,snapshot(player));
+      player.status='waiting';player.mode='private';player.roomCode=code;player.waitingSince=now();emit(player);return json(res,200,snapshot(player));
     }
     if(url.pathname==='/api/join-room') {
       const code=String(body.code||'').replace(/[^a-z0-9]/gi,'').toUpperCase();
