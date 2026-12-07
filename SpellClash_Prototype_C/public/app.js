@@ -25,6 +25,28 @@ function useStream(id) {
   stream.onerror=()=>setConnected(false);
   stream.onmessage=event=>{try{update(JSON.parse(event.data));}catch(e){console.warn(e);}};
 }
+
+/* Wizard animations are visual-only. Server HP/stats remain the source of truth. */
+function wizardMotion(id, className, duration=620) {
+  const el=$(id);if(!el)return;
+  el.classList.remove('wizard-cast','wizard-hit','wizard-victory');
+  void el.offsetWidth;el.classList.add(className);
+  clearTimeout(el._motionTimer);
+  el._motionTimer=setTimeout(()=>el.classList.remove(className),duration);
+}
+function wizardSpell(direction) {
+  if(!$('battle').classList.contains('active'))return;
+  const source=direction==='outgoing'?'playerWizard':'opponentWizard';
+  const target=direction==='outgoing'?'opponentWizard':'playerWizard';
+  wizardMotion(source,'wizard-cast');
+  wizardMotion(target,'wizard-hit');
+  const projectile=document.createElement('span');
+  projectile.className='wizard-projectile '+(direction==='outgoing'?'outgoing':'incoming');
+  projectile.addEventListener('animationend',()=>projectile.remove(),{once:true});
+  $('wizardProjectiles').append(projectile);
+  setTimeout(()=>projectile.remove(),900);
+}
+
 function update(state) {
   // A POST response and a streamed snapshot can arrive in either order.
   if(state.matchId && state.matchId===current?.matchId && state.revision<current.revision)return;
@@ -54,10 +76,11 @@ function update(state) {
     if(previous?.status==='countdown'){SpellFX.play('start');toast('⚔ Duel begins! Cast your spells!');}
     if(previous?.status==='playing' && previous.opponent?.hp > state.opponent?.hp) {
       const amount=previous.opponent.hp-state.opponent.hp;
-      SpellFX.burst('cast','-'+amount+' HP'); SpellFX.play('hit');
+      SpellFX.burst('cast','-'+amount+' HP'); SpellFX.play('hit'); wizardSpell('outgoing');
     }
     if(previous?.status==='playing' && state.stats.correct>previous.stats.correct)SpellFX.play('cast');
     if(previous?.status==='playing' && previous.hp>state.hp){
+      wizardSpell('incoming');
       $('myHp').parentElement.classList.remove('hit-flash');void $('myHp').offsetWidth;$('myHp').parentElement.classList.add('hit-flash');
     }
     if(previous?.status==='playing'&&state.combo>previous.combo&&[3,5,10,15].includes(state.combo)){
@@ -81,6 +104,10 @@ function update(state) {
     clearInterval(countdownTimer);countdownTimer=null;
     display('results');
     const won=state.winner===state.id;
+    $('resultWizard').classList.toggle('wizard-opponent',!won);
+    $('resultWizard').classList.toggle('wizard-player',won);
+    $('resultWizard').classList.toggle('result-loser',!won);
+    if(finishedMatch!==state.matchId && won)wizardMotion('resultWizard','wizard-victory',1300);
     $('resultTitle').textContent=won?'Victory!':'Defeat';
     $('resultTitle').style.color=won?'var(--hp)':'var(--low)';
     const s=state.stats;

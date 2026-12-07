@@ -141,3 +141,32 @@
 .has-key-error .target-word .next { background:transparent; color:var(--ink); outline:none; }
 .has-key-error { background:radial-gradient(ellipse at center,#d934523f 0%,#961e322a 58%,transparent 100%); box-shadow:inset 0 0 0 2px #fb526d,0 0 22px #fb526d5c; }
 .typing-input.key-error { background:#481626; border-color:#ff536b; outline:2px solid #ff536b; box-shadow:0 0 0 4px #ff536b36,0 0 18px #ff536b72; }
+
+/* Lightweight SVG wizard duel: drawn in markup, no image download or engine. */
+.wizard-symbols{position:absolute;width:0;height:0;overflow:hidden}
+.wizard-arena{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:126px;max-width:650px;margin:0 auto 6px;isolation:isolate}
+.wizard{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:0 0 126px;--wizard-robe:#5a43be;--wizard-hat:#382b85;--wizard-trim:#e6b85a;--wizard-staff:#91684c;--wizard-glow:#a3f8ff;transform-origin:50% 85%}
+.wizard svg{display:block;width:106px;height:112px;filter:drop-shadow(0 0 9px #7b6be477)}
+.wizard-opponent{--wizard-robe:#b64c56;--wizard-hat:#743041;--wizard-trim:#efae77;--wizard-staff:#93694c;--wizard-glow:#ffb865}
+.wizard-opponent svg{transform:scaleX(-1);filter:drop-shadow(0 0 9px #fd795977)}
+.wizard-caption{margin-top:-4px;font:700 10px 'Courier New',monospace;letter-spacing:.1em;color:#d9c7ff}
+.wizard-opponent .wizard-caption{color:#ffd2ac}
+.arena-center{align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;color:#c7b9f7}
+.arena-center span{font-size:31px;text-shadow:0 0 15px #8a6aff}
+.arena-center small{font:700 10px 'Courier New',monospace;letter-spacing:.17em}
+.wizard-projectiles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.wizard-projectile{position:absolute;top:38px;left:17%;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0%,#8cefff 30%,#7151f8 70%,transparent 75%);box-shadow:0 0 12px #80dfff,0 0 28px #8e6cff;animation:wizard-bolt-out .55s ease-in forwards}
+.wizard-projectile.incoming{left:83%;background:radial-gradient(circle at 35% 35%,#fff 0%,#ffcb77 30%,#e0526e 70%,transparent 75%);box-shadow:0 0 12px #ffbb77,0 0 28px #ff5072;animation-name:wizard-bolt-in}
+.wizard.wizard-cast{animation:wizard-cast .4s ease-out}
+.wizard.wizard-hit{animation:wizard-hit .42s ease-out}
+.wizard.wizard-victory{animation:wizard-cheer 1.1s ease-in-out 2}
+.result-wizard{margin:4px auto 0;height:128px;flex:none}
+.result-wizard svg{height:123px;width:120px}
+.result-wizard.result-loser{opacity:.72;filter:grayscale(.45)}
+@keyframes wizard-bolt-out{0%{left:17%;opacity:0;transform:scale(.5)}20%{opacity:1}85%{opacity:1}100%{left:83%;opacity:0;transform:scale(1.3)}}
+@keyframes wizard-bolt-in{0%{left:83%;opacity:0;transform:scale(.5)}20%{opacity:1}85%{opacity:1}100%{left:17%;opacity:0;transform:scale(1.3)}}
+@keyframes wizard-cast{30%{transform:translateY(-9px) rotate(-7deg)}65%{transform:translateY(-2px) rotate(5deg)}}
+@keyframes wizard-hit{25%{transform:translateX(9px);filter:brightness(2)}55%{transform:translateX(-5px);filter:brightness(1.4)}}
+@keyframes wizard-cheer{25%{transform:translateY(-16px) rotate(-9deg)}65%{transform:translateY(-8px) rotate(8deg)}}
+@media(max-width:650px){.wizard-arena{height:102px}.wizard{flex-basis:88px}.wizard svg{width:82px;height:88px}.wizard-caption{font-size:9px}.arena-center small{font-size:8px}.wizard-projectile,.wizard-projectile.incoming{top:30px}.result-wizard{height:112px}.result-wizard svg{width:100px;height:106px}}
+@media(prefers-reduced-motion:reduce){.wizard.wizard-cast,.wizard.wizard-hit,.wizard.wizard-victory,.wizard-projectile{animation:none!important}.wizard-projectile{display:none}}
